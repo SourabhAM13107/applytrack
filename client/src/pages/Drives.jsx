@@ -9,6 +9,9 @@ function Drives() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [search, setSearch] = useState("");
+  const [typeFilter, setTypeFilter] = useState("");
+  const [sortBy, setSortBy] = useState("lastDate");
 
   // Load the drives this student is eligible for
   async function loadDrives() {
@@ -59,6 +62,26 @@ function Drives() {
 
   if (loading) return <p>Loading drives...</p>;
 
+  // The drives that match the search box and the type dropdown
+  const visibleDrives = drives.filter((drive) => {
+    const matchesSearch =
+      drive.companyName.toLowerCase().includes(search.toLowerCase()) ||
+      drive.role.toLowerCase().includes(search.toLowerCase());
+    const matchesType = typeFilter === "" || drive.driveType === typeFilter;
+    return matchesSearch && matchesType;
+  });
+
+    // Sort the visible drives
+  visibleDrives.sort((a, b) => {
+    if (sortBy === "package") {
+      return (b.packageLPA || 0) - (a.packageLPA || 0);
+    }
+    if (sortBy === "cgpa") {
+      return a.minCGPA - b.minCGPA;
+    }
+    return new Date(a.lastDate) - new Date(b.lastDate); // soonest deadline first
+  });
+
   return (
     <div>
       <h1>Drives for {user.department}</h1>
@@ -66,9 +89,32 @@ function Drives() {
       {message && <p style={{ color: "green" }}>{message}</p>}
       {error && <p style={{ color: "red" }}>{error}</p>}
 
-      {drives.length === 0 && <p>No drives available for you yet.</p>}
+      <input
+        type="text"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder="Search by company or role"
+      />
 
-      {drives.map((drive) => (
+      <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
+        <option value="">All types</option>
+        <option value="Full-time">Full-time</option>
+        <option value="Internship">Internship</option>
+        <option value="Internship + Full-time">Internship + Full-time</option>
+      </select>
+
+      <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+        <option value="lastDate">Sort: Last date (soonest)</option>
+        <option value="package">Sort: Package (highest)</option>
+        <option value="cgpa">Sort: Minimum CGPA (lowest)</option>
+      </select>
+
+      {drives.length === 0 && <p>No drives available for you yet.</p>}
+      {drives.length > 0 && visibleDrives.length === 0 && (
+        <p>No drives match your search.</p>
+      )}
+
+      {visibleDrives.map((drive) => (
         <div
           key={drive._id}
           style={{ border: "1px solid #ccc", padding: "10px", margin: "10px 0" }}
