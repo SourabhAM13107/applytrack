@@ -40,7 +40,7 @@ applytrack/
 ### 2. Clone and install
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/SourabhAM13107/applytrack.git
 cd applytrack
 
 cd server
