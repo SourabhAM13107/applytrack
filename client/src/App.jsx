@@ -6,18 +6,31 @@ import PostDrive from "./pages/PostDrive";
 import MyApplications from "./pages/MyApplications";
 import Deadlines from "./pages/Deadlines";
 import About from "./pages/About";
+import AdminHome from "./pages/AdminHome";
 import Sidebar from "./components/Sidebar";
+import Topbar from "./components/Topbar";
 
-// Shows the sidebar plus a page, but only if someone is signed in
-function ProtectedPage({ children }) {
-  const user = localStorage.getItem("user");
-  if (!user) {
+// Shows the sidebar and top bar plus a page, but only for signed-in users.
+// If a role is given, only that kind of account may open the page.
+function ProtectedPage({ children, role }) {
+  const stored = localStorage.getItem("user");
+  if (!stored) {
     return <Navigate to="/" />;
   }
+  const user = JSON.parse(stored);
+
+  // Wrong kind of account for this page: send them to their own home
+  if (role && user.role !== role) {
+    return <Navigate to={user.role === "admin" ? "/admin" : "/dashboard"} />;
+  }
+
   return (
-    <div>
+    <div className="app-layout">
       <Sidebar />
-      <div style={{ padding: "10px" }}>{children}</div>
+      <div className="content">
+        <Topbar />
+        <main className="main">{children}</main>
+      </div>
     </div>
   );
 }
@@ -26,10 +39,12 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<SignIn />} />
+
+      {/* Student pages */}
       <Route
         path="/dashboard"
         element={
-          <ProtectedPage>
+          <ProtectedPage role="student">
             <Dashboard />
           </ProtectedPage>
         }
@@ -37,7 +52,7 @@ function App() {
       <Route
         path="/drives"
         element={
-          <ProtectedPage>
+          <ProtectedPage role="student">
             <Drives />
           </ProtectedPage>
         }
@@ -45,27 +60,39 @@ function App() {
       <Route
         path="/my-applications"
         element={
-          <ProtectedPage>
+          <ProtectedPage role="student">
             <MyApplications />
+          </ProtectedPage>
+        }
+      />
+      <Route
+        path="/deadlines"
+        element={
+          <ProtectedPage role="student">
+            <Deadlines />
+          </ProtectedPage>
+        }
+      />
+
+      {/* Admin pages */}
+      <Route
+        path="/admin"
+        element={
+          <ProtectedPage role="admin">
+            <AdminHome />
           </ProtectedPage>
         }
       />
       <Route
         path="/post-drive"
         element={
-          <ProtectedPage>
+          <ProtectedPage role="admin">
             <PostDrive />
           </ProtectedPage>
         }
       />
-            <Route
-        path="/deadlines"
-        element={
-          <ProtectedPage>
-            <Deadlines />
-          </ProtectedPage>
-        }
-      />
+
+      {/* Both roles */}
       <Route
         path="/about"
         element={

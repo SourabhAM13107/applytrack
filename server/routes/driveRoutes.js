@@ -59,6 +59,50 @@ router.get("/", async (req, res) => {
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
+});// GET /api/drives/admin/all?userId=...
+// Admin only: every drive with the number of applicants
+router.get("/admin/all", async (req, res) => {
+  try {
+    const user = await User.findById(req.query.userId);
+    if (!user || user.role !== "admin") {
+      return res.status(403).json({ message: "Only admins can view this" });
+    }
+
+    const drives = await Drive.find().sort({ createdAt: -1 }).lean();
+
+    const result = [];
+    for (const drive of drives) {
+      const applicants = await Application.countDocuments({ drive: drive._id });
+      result.push({ ...drive, applicants });
+    }
+
+    res.json(result);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
 });
+
+// DELETE /api/drives/:id?userId=...
+// Admin only: deletes a drive and its applications
+router.delete("/:id", async (req, res) => {
+  try {
+    const user = await User.findById(req.query.userId);
+    if (!user || user.role !== "admin") {
+      return res.status(403).json({ message: "Only admins can delete drives" });
+    }
+
+    const drive = await Drive.findByIdAndDelete(req.params.id);
+    if (!drive) {
+      return res.status(404).json({ message: "Drive not found" });
+    }
+
+    await Application.deleteMany({ drive: drive._id });
+    res.json({ message: "Drive deleted" });
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+});
+
+
 
 module.exports = router;

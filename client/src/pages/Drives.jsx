@@ -114,29 +114,41 @@ function Drives() {
         <p>No drives match your search.</p>
       )}
 
-      {visibleDrives.map((drive) => (
-        <div
-          key={drive._id}
-          style={{ border: "1px solid #ccc", padding: "10px", margin: "10px 0" }}
-        >
-          <h3>
-            {drive.companyName} - {drive.role}
-          </h3>
-          <p>Type: {drive.driveType}</p>
-          {drive.packageLPA !== undefined && <p>Package: {drive.packageLPA} LPA</p>}
-          {drive.stipend !== undefined && <p>Stipend: Rs {drive.stipend}/month</p>}
-          {drive.location && <p>Location: {drive.location}</p>}
-          <p>Work mode: {drive.workMode}</p>
-          <p>Minimum CGPA: {drive.minCGPA}</p>
-          <p>Eligible: {drive.eligibleDepartments.join(", ")}</p>
-          <p>Last date: {new Date(drive.lastDate).toLocaleDateString()}</p>
+            {visibleDrives.map((drive) => (
+        <div key={drive._id} className="card">
+          <div className="card-header">
+            <div>
+              <h3>{drive.companyName}</h3>
+              <p className="card-sub">{drive.role}</p>
+            </div>
+            <span className="tag">{drive.driveType}</span>
+          </div>
+
+          <div className="details">
+            {drive.packageLPA !== undefined && (
+              <div><span>Package</span>{drive.packageLPA} LPA</div>
+            )}
+            {drive.stipend !== undefined && (
+              <div><span>Stipend</span>Rs {drive.stipend}/month</div>
+            )}
+            {drive.location && (
+              <div><span>Location</span>{drive.location}</div>
+            )}
+            <div><span>Work mode</span>{drive.workMode}</div>
+            <div><span>Minimum CGPA</span>{drive.minCGPA}</div>
+            <div><span>Eligible</span>{drive.eligibleDepartments.join(", ")}</div>
+            <div><span>Last date</span>{new Date(drive.lastDate).toLocaleDateString()}</div>
+          </div>
+
           {drive.description && <p>{drive.description}</p>}
 
-          {drive.applied ? (
-            <p><strong>Applied</strong></p>
-          ) : (
-            <button onClick={() => handleApply(drive._id)}>Apply</button>
-          )}
+          <div className="card-footer">
+            {drive.applied ? (
+              <span className="badge badge-Applied">Applied</span>
+            ) : (
+              <button onClick={() => handleApply(drive._id)}>Apply</button>
+            )}
+          </div>
         </div>
       ))}
     </div>

@@ -45,16 +45,14 @@ function Deadlines() {
   if (loading) return <p>Loading deadlines...</p>;
   if (error) return <p style={{ color: "red" }}>{error}</p>;
 
-  // Only applications whose drive has a last date, soonest first
   const withDeadline = applications
-    .filter((app) => app.drive.lastDate)
+    .filter((app) => app.drive && app.drive.lastDate)
     .sort((a, b) => new Date(a.drive.lastDate) - new Date(b.drive.lastDate));
 
   const upcoming = withDeadline.filter((app) => getDaysLeft(app.drive.lastDate) > 0);
   const dueToday = withDeadline.filter((app) => getDaysLeft(app.drive.lastDate) === 0);
   const overdue = withDeadline.filter((app) => getDaysLeft(app.drive.lastDate) < 0);
 
-  // Draws one row for one application
   function renderRow(app) {
     const days = getDaysLeft(app.drive.lastDate);
     let text = `${days} days left`;
@@ -63,11 +61,15 @@ function Deadlines() {
     if (days < 0) text = `${Math.abs(days)} days overdue`;
 
     return (
-      <p key={app._id}>
-        {app.drive.companyName} - {app.drive.role} |{" "}
-        {new Date(app.drive.lastDate).toLocaleDateString()} | {text} | Status:{" "}
-        {app.status}
-      </p>
+      <div key={app._id} className="card deadline-row">
+        <div>
+          <strong>{app.drive.companyName}</strong> - {app.drive.role}
+          <p className="card-sub">
+            {new Date(app.drive.lastDate).toLocaleDateString()} · {text}
+          </p>
+        </div>
+        <span className={`badge badge-${app.status}`}>{app.status}</span>
+      </div>
     );
   }
 

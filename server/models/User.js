@@ -15,13 +15,23 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
       match: [
-        /^[^\s@]+@student\.nitw\.ac\.in$/,
-        "Email must end with @student.nitw.ac.in",
+        /^[^\s@]+@(student|admin)\.nitw\.ac\.in$/,
+        "Email must end with @student.nitw.ac.in or @admin.nitw.ac.in",
       ],
+    },
+    passwordHash: {
+      type: String,
+      required: [true, "Password is required"],
+      select: false, // never returned in queries unless we ask for it
     },
     department: {
       type: String,
-      required: [true, "Department is required"],
+      required: [
+        function () {
+          return this.role !== "admin";
+        },
+        "Department is required",
+      ],
       enum: ["CSE", "ECE", "EEE", "MECH", "CIVIL", "CHEM", "MME", "BIOTECH"],
     },
     role: {

@@ -1,3 +1,5 @@
+const dns = require("dns");
+dns.setServers(["8.8.8.8", "8.8.4.4"]); // use Google DNS for the Atlas lookup
 const mongoose = require("mongoose");
 
 // Connects our server to MongoDB Atlas

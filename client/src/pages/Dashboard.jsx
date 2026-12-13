@@ -3,12 +3,12 @@ import { useState, useEffect } from "react";
 const API_URL = "http://localhost:5001";
 
 // Colour for each status bar
-const COLORS = {
-  Applied: "#3b82f6",
-  Interview: "#f59e0b",
-  Offer: "#22c55e",
-  Rejected: "#ef4444",
-};
+// const COLORS = {
+//   Applied: "#3b82f6",
+//   Interview: "#f59e0b",
+//   Offer: "#22c55e",
+//   Rejected: "#ef4444",
+// };
 
 function Dashboard() {
   const user = JSON.parse(localStorage.getItem("user"));
@@ -71,65 +71,67 @@ function Dashboard() {
     { label: "Rejected", value: stats.rejected },
   ];
 
-  return (
+    return (
     <div>
       <h1>Dashboard</h1>
-      <p>Welcome, {user.name}</p>
+      <p>Welcome back, {user.name}. Here is where your applications stand.</p>
 
       {/* Count cards */}
-      <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+      <div className="stat-grid">
         {cards.map((card) => (
-          <div
-            key={card.label}
-            style={{
-              border: "1px solid #ccc",
-              padding: "15px",
-              minWidth: "100px",
-              textAlign: "center",
-            }}
-          >
-            <h2 style={{ margin: 0 }}>{card.value}</h2>
-            <p style={{ margin: 0 }}>{card.label}</p>
+          <div key={card.label} className="stat-card">
+            <div className="stat-value">{card.value}</div>
+            <div className="stat-label">{card.label}</div>
           </div>
         ))}
       </div>
 
-      {/* Status bars */}
-      <h2>Status overview</h2>
-      {stats.total === 0 && <p>No applications yet. Go to Drives and apply.</p>}
-      {stats.total > 0 &&
-        bars.map((bar) => (
-          <div key={bar.label} style={{ margin: "8px 0" }}>
-            <span>
-              {bar.label} ({bar.value})
-            </span>
-            <div style={{ background: "#eee", width: "300px", height: "16px" }}>
-              <div
-                style={{
-                  background: COLORS[bar.label],
-                  width: `${(bar.value / stats.total) * 100}%`,
-                  height: "16px",
-                }}
-              ></div>
-            </div>
-          </div>
-        ))}
+      <div className="dash-grid">
+        {/* Status bars */}
+        <div className="card">
+          <h2>Status overview</h2>
+          {stats.total === 0 && (
+            <p>No applications yet. Go to Drives and apply.</p>
+          )}
+          {stats.total > 0 &&
+            bars.map((bar) => (
+              <div key={bar.label} className="bar-row">
+                <div className="bar-label">
+                  <span>{bar.label}</span>
+                  <span>{bar.value}</span>
+                </div>
+                <div className="bar-track">
+                  <div
+                    className={`bar-fill bar-${bar.label}`}
+                    style={{ width: `${(bar.value / stats.total) * 100}%` }}
+                  ></div>
+                </div>
+              </div>
+            ))}
+        </div>
 
-      {/* Upcoming deadlines */}
-      <h2>Upcoming deadlines</h2>
-      {upcoming.length === 0 && <p>No upcoming deadlines.</p>}
-      {upcoming.map((app) => {
-        const daysLeft = Math.ceil(
-          (new Date(app.drive.lastDate) - today) / (1000 * 60 * 60 * 24)
-        );
-        return (
-          <p key={app._id}>
-            {app.drive.companyName} - {app.drive.role}:{" "}
-            {new Date(app.drive.lastDate).toLocaleDateString()} ({daysLeft} days
-            left)
-          </p>
-        );
-      })}
+        {/* Upcoming deadlines */}
+        <div className="card">
+          <h2>Upcoming deadlines</h2>
+          {upcoming.length === 0 && <p>No upcoming deadlines.</p>}
+          {upcoming.map((app) => {
+            const daysLeft = Math.ceil(
+              (new Date(app.drive.lastDate) - today) / (1000 * 60 * 60 * 24)
+            );
+            return (
+              <div key={app._id} className="deadline-item">
+                <div>
+                  <strong>{app.drive.companyName}</strong>
+                  <p className="card-sub">{app.drive.role}</p>
+                </div>
+                <div className="deadline-days">
+                  {daysLeft} {daysLeft === 1 ? "day" : "days"} left
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

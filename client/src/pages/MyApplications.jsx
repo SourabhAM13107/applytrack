@@ -94,22 +94,26 @@ function MyApplications() {
         <p>You have not applied to any drives yet. Go to Drives and apply.</p>
       )}
 
-      {applications.map((app) => (
-        <div
-          key={app._id}
-          style={{ border: "1px solid #ccc", padding: "10px", margin: "10px 0" }}
-        >
-          <h3>
-            {app.drive.companyName} - {app.drive.role}
-          </h3>
-          {app.drive.packageLPA !== undefined && (
-            <p>Package: {app.drive.packageLPA} LPA</p>
-          )}
-          <p>Applied on: {new Date(app.appliedDate).toLocaleDateString()}</p>
-          <p>Last date: {new Date(app.drive.lastDate).toLocaleDateString()}</p>
+            {applications.map((app) => (
+        <div key={app._id} className="card">
+          <div className="card-header">
+            <div>
+              <h3>{app.drive.companyName}</h3>
+              <p className="card-sub">{app.drive.role}</p>
+            </div>
+            <span className={`badge badge-${app.status}`}>{app.status}</span>
+          </div>
 
-          <div>
-            <label>Status </label>
+          <div className="details">
+            {app.drive.packageLPA !== undefined && (
+              <div><span>Package</span>{app.drive.packageLPA} LPA</div>
+            )}
+            <div><span>Applied on</span>{new Date(app.appliedDate).toLocaleDateString()}</div>
+            <div><span>Last date</span>{new Date(app.drive.lastDate).toLocaleDateString()}</div>
+          </div>
+
+          <div className="edit-row">
+            <label>Status</label>
             <select
               value={edits[app._id].status}
               onChange={(e) => handleChange(app._id, "status", e.target.value)}
@@ -122,15 +126,17 @@ function MyApplications() {
             </select>
           </div>
 
-          <div>
-            <label>Notes </label>
+          <div className="edit-row">
+            <label>Notes</label>
             <textarea
               value={edits[app._id].notes}
               onChange={(e) => handleChange(app._id, "notes", e.target.value)}
             />
           </div>
 
-          <button onClick={() => handleSave(app._id)}>Save</button>
+          <div className="card-footer">
+            <button onClick={() => handleSave(app._id)}>Save</button>
+          </div>
         </div>
       ))}
     </div>
