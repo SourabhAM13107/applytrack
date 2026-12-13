@@ -2,7 +2,7 @@ const express = require("express");
 const Drive = require("../models/Drive");
 const User = require("../models/User");
 const Application = require("../models/Application");
-
+const requireAdmin = require("../middleware/checkAdmin");
 const router = express.Router();
 
 // POST /api/drives
@@ -12,10 +12,8 @@ router.post("/", async (req, res) => {
     const { userId, ...driveData } = req.body;
 
     // 1. Check that the person posting is an admin
-    const user = await User.findById(userId);
-    if (!user || user.role !== "admin") {
-      return res.status(403).json({ message: "Only admins can post drives" });
-    }
+    const admin = await requireAdmin(userId, res, "Only admins can post drives");
+    if (!admin) return;
 
     // 2. Save the drive
     const drive = await Drive.create(driveData);
@@ -63,10 +61,8 @@ router.get("/", async (req, res) => {
 // Admin only: every drive with the number of applicants
 router.get("/admin/all", async (req, res) => {
   try {
-    const user = await User.findById(req.query.userId);
-    if (!user || user.role !== "admin") {
-      return res.status(403).json({ message: "Only admins can view this" });
-    }
+    const admin = await requireAdmin(req.query.userId, res, "Only admins can view this");
+    if (!admin) return;
 
     const drives = await Drive.find().sort({ createdAt: -1 }).lean();
 
@@ -86,10 +82,8 @@ router.get("/admin/all", async (req, res) => {
 // Admin only: deletes a drive and its applications
 router.delete("/:id", async (req, res) => {
   try {
-    const user = await User.findById(req.query.userId);
-    if (!user || user.role !== "admin") {
-      return res.status(403).json({ message: "Only admins can delete drives" });
-    }
+    const admin = await requireAdmin(req.query.userId, res, "Only admins can delete drives");
+    if (!admin) return;
 
     const drive = await Drive.findByIdAndDelete(req.params.id);
     if (!drive) {

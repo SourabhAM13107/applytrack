@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-
-const API_URL = "http://localhost:5001";
+import { request } from "../../api/api";
+import { getUser } from "../../utils/user";
 
 function AdminHome() {
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user = getUser();
 
   const [drives, setDrives] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -13,17 +13,10 @@ function AdminHome() {
 
   async function loadDrives() {
     try {
-      const response = await fetch(
-        `${API_URL}/api/drives/admin/all?userId=${user._id}`
-      );
-      const data = await response.json();
-      if (!response.ok) {
-        setError(data.message || "Could not load drives");
-      } else {
-        setDrives(data);
-      }
+      const data = await request(`/api/drives/admin/all?userId=${user._id}`);
+      setDrives(data);
     } catch (err) {
-      setError("Cannot reach the server. Is it running?");
+      setError(err.message);
     }
     setLoading(false);
   }
@@ -41,19 +34,13 @@ function AdminHome() {
     setError("");
     setMessage("");
     try {
-      const response = await fetch(
-        `${API_URL}/api/drives/${drive._id}?userId=${user._id}`,
-        { method: "DELETE" }
-      );
-      const data = await response.json();
-      if (!response.ok) {
-        setError(data.message || "Could not delete");
-        return;
-      }
+      await request(`/api/drives/${drive._id}?userId=${user._id}`, {
+        method: "DELETE",
+      });
       setMessage("Drive deleted");
       loadDrives();
     } catch (err) {
-      setError("Cannot reach the server. Is it running?");
+      setError(err.message);
     }
   }
 

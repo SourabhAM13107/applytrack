@@ -1,7 +1,7 @@
 import { useState } from "react";
-
-const API_URL = "http://localhost:5001";
-const DEPARTMENTS = ["CSE", "ECE", "EEE", "MECH", "CIVIL", "CHEM", "MME", "BIOTECH"];
+import { sendJson } from "../../api/api";
+import { getUser } from "../../utils/user";
+import { DEPARTMENTS, DRIVE_TYPES, WORK_MODES } from "../../utils/constants";
 
 const EMPTY_FORM = {
   companyName: "",
@@ -17,7 +17,7 @@ const EMPTY_FORM = {
 };
 
 function PostDrive() {
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user = getUser();
 
   const [form, setForm] = useState(EMPTY_FORM);
   const [departments, setDepartments] = useState([]);
@@ -53,22 +53,12 @@ function PostDrive() {
     }
 
     try {
-      const response = await fetch(`${API_URL}/api/drives`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      const result = await response.json();
-
-      if (!response.ok) {
-        setError(result.message || "Could not post drive");
-      } else {
-        setMessage("Drive posted successfully!");
-        setForm(EMPTY_FORM); // clear the form for the next drive
-        setDepartments([]);
-      }
+      await sendJson("/api/drives", "POST", data);
+      setMessage("Drive posted successfully!");
+      setForm(EMPTY_FORM);
+      setDepartments([]);
     } catch (err) {
-      setError("Cannot reach the server. Is it running?");
+      setError(err.message);
     }
     setSaving(false);
   }
@@ -83,7 +73,6 @@ function PostDrive() {
 
       <div className="post-layout">
         <form className="post-form" onSubmit={handleSubmit}>
-          {/* Section 1 */}
           <div className="form-section">
             <div className="section-title">
               <span className="step-num">1</span> Company and role
@@ -100,17 +89,17 @@ function PostDrive() {
               <div className="f">
                 <label>Drive type</label>
                 <select name="driveType" value={form.driveType} onChange={handleChange}>
-                  <option>Full-time</option>
-                  <option>Internship</option>
-                  <option>Internship + Full-time</option>
+                  {DRIVE_TYPES.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
                 </select>
               </div>
               <div className="f">
                 <label>Work mode</label>
                 <select name="workMode" value={form.workMode} onChange={handleChange}>
-                  <option>On-site</option>
-                  <option>Hybrid</option>
-                  <option>Remote</option>
+                  {WORK_MODES.map((m) => (
+                    <option key={m}>{m}</option>
+                  ))}
                 </select>
               </div>
               <div className="f full">
@@ -120,7 +109,6 @@ function PostDrive() {
             </div>
           </div>
 
-          {/* Section 2 */}
           <div className="form-section">
             <div className="section-title">
               <span className="step-num">2</span> Pay
@@ -137,7 +125,6 @@ function PostDrive() {
             </div>
           </div>
 
-          {/* Section 3 */}
           <div className="form-section">
             <div className="section-title">
               <span className="step-num">3</span> Requirements
@@ -158,7 +145,6 @@ function PostDrive() {
             </div>
           </div>
 
-          {/* Section 4 */}
           <div className="form-section">
             <div className="section-title">
               <span className="step-num">4</span> Who can apply?
@@ -183,7 +169,6 @@ function PostDrive() {
           </button>
         </form>
 
-        {/* Live preview */}
         <div className="preview">
           <div className="preview-label">Live preview</div>
           <div className="card preview-card">

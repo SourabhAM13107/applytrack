@@ -25,9 +25,21 @@ The placement cell posts company drives. Each student signs in with their colleg
 
 ```
 applytrack/
-  client/    React app (pages, components)
-  server/    Express app (config, models, routes)
-  README.md
+  client/src/
+    api/          api.js (API address and fetch helper)
+    components/   Sidebar, Topbar, ProtectedPage
+    pages/
+      student/    Dashboard, Drives, MyApplications, Deadlines
+      admin/      AdminHome, PostDrive
+      shared/     SignIn, About
+    utils/        user.js, constants.js
+    styles/       base, layout, components, login
+  server/
+    config/       db.js
+    middleware/   checkAdmin.js
+    models/       User, Drive, Application
+    routes/       userRoutes, driveRoutes, applicationRoutes
+    server.js
 ```
 
 ## Setup

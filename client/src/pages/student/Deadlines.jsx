@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-
-const API_URL = "http://localhost:5001";
+import { request } from "../../api/api";
+import { getUser } from "../../utils/user";
 
 // Whole days from today until the deadline (negative if it has passed)
 function getDaysLeft(deadline) {
@@ -14,7 +14,7 @@ function getDaysLeft(deadline) {
 }
 
 function Deadlines() {
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user = getUser();
 
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -23,18 +23,10 @@ function Deadlines() {
   useEffect(() => {
     async function loadApplications() {
       try {
-        const response = await fetch(
-          `${API_URL}/api/applications?userId=${user._id}`
-        );
-        const data = await response.json();
-
-        if (!response.ok) {
-          setError(data.message || "Could not load deadlines");
-        } else {
-          setApplications(data);
-        }
+        const data = await request(`/api/applications?userId=${user._id}`);
+        setApplications(data);
       } catch (err) {
-        setError("Cannot reach the server. Is it running?");
+        setError(err.message);
       }
       setLoading(false);
     }

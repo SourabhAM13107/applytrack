@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-
-const API_URL = "http://localhost:5001";
+import { sendJson } from "../../api/api";
+import { saveUser } from "../../utils/user";
+import { DEPARTMENTS } from "../../utils/constants";
 
 const FEATURES = {
   student: [
@@ -47,9 +48,7 @@ function SignIn() {
     setError("");
     setLoading(true);
 
-    const url = isRegister
-      ? `${API_URL}/api/users/register`
-      : `${API_URL}/api/users/signin`;
+    const path = isRegister ? "/api/users/register" : "/api/users/signin";
 
     const body = { email, password, role };
     if (isRegister) body.name = name;
@@ -57,24 +56,11 @@ function SignIn() {
     if (isRegister && isAdmin) body.adminCode = adminCode;
 
     try {
-      const response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        setError(data.message || "Something went wrong");
-        setLoading(false);
-        return;
-      }
-
-      localStorage.setItem("user", JSON.stringify(data));
-      navigate(data.role === "admin" ? "/post-drive" : "/dashboard");
+      const user = await sendJson(path, "POST", body);
+      saveUser(user);
+      navigate(user.role === "admin" ? "/admin" : "/dashboard");
     } catch (err) {
-      setError("Cannot reach the server. Is it running?");
+      setError(err.message);
     }
 
     setLoading(false);

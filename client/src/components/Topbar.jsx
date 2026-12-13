@@ -1,13 +1,13 @@
+import { getUser } from "../utils/user";
+
 function Topbar() {
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user = getUser();
 
   return (
     <header className="topbar">
       <div>
         <div className="topbar-hello">Welcome back, {user.name}</div>
-        <div className="topbar-sub">
-          NIT Warangal placement tracker
-        </div>
+        <div className="topbar-sub">NIT Warangal placement tracker</div>
       </div>
 
       <div className="profile">
@@ -15,7 +15,8 @@ function Topbar() {
         <div>
           <div className="profile-name">{user.name}</div>
           <div className="profile-mail">
-            {user.department} · {user.role}
+            {user.department ? `${user.department} · ` : ""}
+            {user.role}
           </div>
         </div>
       </div>

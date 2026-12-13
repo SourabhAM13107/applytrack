@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
-
-const API_URL = "http://localhost:5001";
-const STATUSES = ["Applied", "Interview", "Offer", "Rejected"];
+import { request, sendJson } from "../../api/api";
+import { getUser } from "../../utils/user";
+import { STATUSES } from "../../utils/constants";
 
 function MyApplications() {
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user = getUser();
 
   const [applications, setApplications] = useState([]);
   const [edits, setEdits] = useState({}); // { applicationId: { status, notes } }
@@ -15,17 +15,7 @@ function MyApplications() {
   // Load this student's applications
   async function loadApplications() {
     try {
-      const response = await fetch(
-        `${API_URL}/api/applications?userId=${user._id}`
-      );
-      const data = await response.json();
-
-      if (!response.ok) {
-        setError(data.message || "Could not load applications");
-        setLoading(false);
-        return;
-      }
-
+      const data = await request(`/api/applications?userId=${user._id}`);
       setApplications(data);
 
       // Start each row's edit values from what is saved
@@ -35,7 +25,7 @@ function MyApplications() {
       });
       setEdits(startingEdits);
     } catch (err) {
-      setError("Cannot reach the server. Is it running?");
+      setError(err.message);
     }
     setLoading(false);
   }
@@ -58,26 +48,15 @@ function MyApplications() {
     setError("");
 
     try {
-      const response = await fetch(`${API_URL}/api/applications/${appId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          userId: user._id,
-          status: edits[appId].status,
-          notes: edits[appId].notes,
-        }),
+      await sendJson(`/api/applications/${appId}`, "PUT", {
+        userId: user._id,
+        status: edits[appId].status,
+        notes: edits[appId].notes,
       });
-      const data = await response.json();
-
-      if (!response.ok) {
-        setError(data.message || "Could not save");
-        return;
-      }
-
       setMessage("Saved!");
       loadApplications();
     } catch (err) {
-      setError("Cannot reach the server. Is it running?");
+      setError(err.message);
     }
   }
 
@@ -94,7 +73,7 @@ function MyApplications() {
         <p>You have not applied to any drives yet. Go to Drives and apply.</p>
       )}
 
-            {applications.map((app) => (
+      {applications.map((app) => (
         <div key={app._id} className="card">
           <div className="card-header">
             <div>

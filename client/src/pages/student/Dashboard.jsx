@@ -1,17 +1,9 @@
 import { useState, useEffect } from "react";
-
-const API_URL = "http://localhost:5001";
-
-// Colour for each status bar
-// const COLORS = {
-//   Applied: "#3b82f6",
-//   Interview: "#f59e0b",
-//   Offer: "#22c55e",
-//   Rejected: "#ef4444",
-// };
+import { request } from "../../api/api";
+import { getUser } from "../../utils/user";
 
 function Dashboard() {
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user = getUser();
 
   const [stats, setStats] = useState(null);
   const [applications, setApplications] = useState([]);
@@ -21,24 +13,16 @@ function Dashboard() {
   useEffect(() => {
     async function loadData() {
       try {
-        const statsResponse = await fetch(
-          `${API_URL}/api/applications/stats?userId=${user._id}`
+        const statsData = await request(
+          `/api/applications/stats?userId=${user._id}`
         );
-        const statsData = await statsResponse.json();
-
-        const appsResponse = await fetch(
-          `${API_URL}/api/applications?userId=${user._id}`
+        const appsData = await request(
+          `/api/applications?userId=${user._id}`
         );
-        const appsData = await appsResponse.json();
-
-        if (!statsResponse.ok || !appsResponse.ok) {
-          setError("Could not load dashboard data");
-        } else {
-          setStats(statsData);
-          setApplications(appsData);
-        }
+        setStats(statsData);
+        setApplications(appsData);
       } catch (err) {
-        setError("Cannot reach the server. Is it running?");
+        setError(err.message);
       }
       setLoading(false);
     }
@@ -52,7 +36,7 @@ function Dashboard() {
   // Next 3 deadlines that have not passed yet
   const today = new Date();
   const upcoming = applications
-    .filter((app) => new Date(app.drive.lastDate) >= today)
+    .filter((app) => app.drive && new Date(app.drive.lastDate) >= today)
     .sort((a, b) => new Date(a.drive.lastDate) - new Date(b.drive.lastDate))
     .slice(0, 3);
 
@@ -71,7 +55,7 @@ function Dashboard() {
     { label: "Rejected", value: stats.rejected },
   ];
 
-    return (
+  return (
     <div>
       <h1>Dashboard</h1>
       <p>Welcome back, {user.name}. Here is where your applications stand.</p>

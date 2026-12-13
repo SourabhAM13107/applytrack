@@ -1,12 +1,13 @@
 import { NavLink, useNavigate } from "react-router-dom";
+import { getUser, clearUser } from "../utils/user";
 
 function Sidebar() {
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user = getUser();
   const navigate = useNavigate();
   const isAdmin = user.role === "admin";
 
   function handleSignOut() {
-    localStorage.removeItem("user");
+    clearUser();
     navigate("/");
   }
 

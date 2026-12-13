@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-
-const API_URL = "http://localhost:5001";
+import { request, sendJson } from "../../api/api";
+import { getUser } from "../../utils/user";
+import { DRIVE_TYPES } from "../../utils/constants";
 
 function Drives() {
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user = getUser();
 
   const [drives, setDrives] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -16,16 +17,10 @@ function Drives() {
   // Load the drives this student is eligible for
   async function loadDrives() {
     try {
-      const response = await fetch(`${API_URL}/api/drives?userId=${user._id}`);
-      const data = await response.json();
-
-      if (!response.ok) {
-        setError(data.message || "Could not load drives");
-      } else {
-        setDrives(data);
-      }
+      const data = await request(`/api/drives?userId=${user._id}`);
+      setDrives(data);
     } catch (err) {
-      setError("Cannot reach the server. Is it running?");
+      setError(err.message);
     }
     setLoading(false);
   }
@@ -41,22 +36,14 @@ function Drives() {
     setError("");
 
     try {
-      const response = await fetch(`${API_URL}/api/applications`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: user._id, driveId }),
+      await sendJson("/api/applications", "POST", {
+        userId: user._id,
+        driveId,
       });
-      const data = await response.json();
-
-      if (!response.ok) {
-        setError(data.message || "Could not apply");
-        return;
-      }
-
       setMessage("Applied successfully!");
       loadDrives(); // refresh the list so the badge updates
     } catch (err) {
-      setError("Cannot reach the server. Is it running?");
+      setError(err.message);
     }
   }
 
@@ -71,7 +58,7 @@ function Drives() {
     return matchesSearch && matchesType;
   });
 
-    // Sort the visible drives
+  // Sort the visible drives
   visibleDrives.sort((a, b) => {
     if (sortBy === "package") {
       return (b.packageLPA || 0) - (a.packageLPA || 0);
@@ -98,9 +85,11 @@ function Drives() {
 
       <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
         <option value="">All types</option>
-        <option value="Full-time">Full-time</option>
-        <option value="Internship">Internship</option>
-        <option value="Internship + Full-time">Internship + Full-time</option>
+        {DRIVE_TYPES.map((t) => (
+          <option key={t} value={t}>
+            {t}
+          </option>
+        ))}
       </select>
 
       <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
@@ -114,7 +103,7 @@ function Drives() {
         <p>No drives match your search.</p>
       )}
 
-            {visibleDrives.map((drive) => (
+      {visibleDrives.map((drive) => (
         <div key={drive._id} className="card">
           <div className="card-header">
             <div>
