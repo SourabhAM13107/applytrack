@@ -22,7 +22,8 @@ function getDeadlineInfo(dateValue) {
   today.setHours(0, 0, 0, 0);
 
   const days = Math.ceil(
-    (deadline.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+    (deadline.getTime() - today.getTime()) /
+      (1000 * 60 * 60 * 24)
   );
 
   if (days === 0) return { label: "Due today", urgent: true };
@@ -37,11 +38,15 @@ function Analytics() {
 
   const [overview, setOverview] = useState(null);
   const [applicationStats, setApplicationStats] = useState(null);
+  const [drives, setDrives] = useState([]);
+
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
+
   const [selectedMetric, setSelectedMetric] = useState(null);
 
+  // Fetch all analytics data
   async function loadAnalytics(isRefresh = false) {
     if (isRefresh) {
       setRefreshing(true);
@@ -52,13 +57,19 @@ function Analytics() {
     setError("");
 
     try {
-      const [overviewData, applicationsData] = await Promise.all([
+      const [
+        overviewData,
+        applicationsData,
+        drivesData,
+      ] = await Promise.all([
         request(`/api/drives/admin/overview?userId=${user._id}`),
         request(`/api/applications/admin/all?userId=${user._id}&page=1`),
+        request(`/api/drives/admin/all?userId=${user._id}`),
       ]);
 
       setOverview(overviewData);
       setApplicationStats(applicationsData);
+      setDrives(Array.isArray(drivesData) ? drivesData : []);
     } catch (err) {
       setError(err.message || "Unable to load analytics.");
     } finally {
@@ -67,9 +78,32 @@ function Analytics() {
     }
   }
 
+  // Initial data loading
   useEffect(() => {
     loadAnalytics();
   }, []);
+
+  // Escape key and background scroll handling
+  useEffect(() => {
+    if (!selectedMetric) return;
+
+    const previousOverflow = document.body.style.overflow;
+
+    document.body.style.overflow = "hidden";
+
+    function handleEscape(event) {
+      if (event.key === "Escape") {
+        setSelectedMetric(null);
+      }
+    }
+
+    window.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [selectedMetric]);
 
   if (loading) {
     return (
@@ -93,6 +127,7 @@ function Analytics() {
     );
   }
 
+  // Extract backend data
   const departments = overview.departments || [];
   const recruiters = overview.topRecruiters || [];
   const deadlines = overview.upcomingDeadlines || [];
@@ -100,8 +135,8 @@ function Analytics() {
 
   const totalApplications = Number(
     overview.totalApplications ??
-    applicationStats.totalMatching ??
-    0
+      applicationStats.totalMatching ??
+      0
   );
 
   const totalStudents = Number(overview.totalStudents || 0);
@@ -109,14 +144,32 @@ function Analytics() {
   const placementRate = Number(overview.placementRate || 0);
   const activeDrives = Number(overview.activeDrives || 0);
 
+  // Include every active drive, not just the five upcoming deadlines.
+  const activeDriveList = drives
+    .filter(
+      (drive) =>
+        drive.lastDate &&
+        new Date(drive.lastDate) >= new Date()
+    )
+    .sort(
+      (a, b) =>
+        new Date(a.lastDate) - new Date(b.lastDate)
+    );
+
+  // Application status statistics
   const statusData = STATUS_CONFIG.map((status) => ({
     ...status,
     count: Number(statusCounts[status.name] || 0),
     percentage: totalApplications
-      ? (Number(statusCounts[status.name] || 0) / totalApplications) * 100
+      ? (
+          (Number(statusCounts[status.name] || 0) /
+            totalApplications) *
+          100
+        )
       : 0,
   }));
 
+  // Donut chart calculations
   let donutPosition = 0;
 
   const donutSegments = statusData.map((status) => {
@@ -130,6 +183,7 @@ function Analytics() {
     ? `conic-gradient(${donutSegments.join(", ")})`
     : "conic-gradient(var(--analytics-track) 0% 100%)";
 
+  // KPI cards
   const metrics = [
     {
       label: "Total Applications",
@@ -186,7 +240,9 @@ function Analytics() {
           onClick={() => loadAnalytics(true)}
           disabled={refreshing}
         >
-          <span className={refreshing ? "analytics-spin" : ""}>↻</span>
+          <span className={refreshing ? "analytics-spin" : ""}>
+            ↻
+          </span>
           {refreshing ? "Refreshing" : "Refresh data"}
         </button>
       </header>
@@ -199,42 +255,41 @@ function Analytics() {
 
       {/* OVERVIEW METRICS */}
       <section className="analytics-metrics">
-        
-{metrics.map((metric, index) => (
-  <button
-    type="button"
-    className={`analytics-metric-card ${metric.color}`}
-    key={metric.label}
-    onClick={() => setSelectedMetric(metric.label)}
-    aria-label={`View details for ${metric.label}`}
-  >
-    <div className="analytics-metric-top">
-      <span className="analytics-metric-label">
-        {metric.label}
-      </span>
+        {metrics.map((metric, index) => (
+          <button
+            type="button"
+            className={`analytics-metric-card ${metric.color}`}
+            key={metric.label}
+            onClick={() => setSelectedMetric(metric.label)}
+            aria-label={`View details for ${metric.label}`}
+          >
+            <div className="analytics-metric-top">
+              <span className="analytics-metric-label">
+                {metric.label}
+              </span>
 
-      <span className="analytics-metric-icon">
-        {metric.icon}
-      </span>
-    </div>
+              <span className="analytics-metric-icon">
+                {metric.icon}
+              </span>
+            </div>
 
-    <div className="analytics-metric-value">
-      {metric.value}
-    </div>
+            <div className="analytics-metric-value">
+              {metric.value}
+            </div>
 
-    <div className="analytics-metric-bottom">
-      <span className="analytics-metric-indicator">
-        {String(index + 1).padStart(2, "0")}
-      </span>
-      <span>{metric.description}</span>
-    </div>
+            <div className="analytics-metric-bottom">
+              <span className="analytics-metric-indicator">
+                {String(index + 1).padStart(2, "0")}
+              </span>
 
-    <span className="analytics-card-action">
-      View details <span aria-hidden="true">→</span>
-    </span>
-  </button>
-))}
+              <span>{metric.description}</span>
+            </div>
 
+            <span className="analytics-card-action">
+              View details <span aria-hidden="true">→</span>
+            </span>
+          </button>
+        ))}
       </section>
 
       {/* MAIN ANALYTICS */}
@@ -244,7 +299,9 @@ function Analytics() {
         <article className="analytics-panel analytics-status-panel">
           <div className="analytics-panel-heading">
             <div>
-              <span className="analytics-overline">APPLICATION OVERVIEW</span>
+              <span className="analytics-overline">
+                APPLICATION OVERVIEW
+              </span>
               <h2>Application Breakdown</h2>
               <p>Distribution by current application status</p>
             </div>
@@ -267,7 +324,10 @@ function Analytics() {
 
             <div className="analytics-status-legend">
               {statusData.map((status) => (
-                <div className="analytics-legend-item" key={status.name}>
+                <div
+                  className="analytics-legend-item"
+                  key={status.name}
+                >
                   <div className="analytics-legend-label">
                     <span
                       className="analytics-legend-dot"
@@ -296,12 +356,16 @@ function Analytics() {
         <article className="analytics-panel analytics-placement-panel">
           <div className="analytics-panel-heading">
             <div>
-              <span className="analytics-overline">CAMPUS PERFORMANCE</span>
+              <span className="analytics-overline">
+                CAMPUS PERFORMANCE
+              </span>
               <h2>Placement Snapshot</h2>
               <p>Overall student placement progress</p>
             </div>
 
-            <span className="analytics-panel-icon green-icon">✦</span>
+            <span className="analytics-panel-icon green-icon">
+              ✦
+            </span>
           </div>
 
           <div className="analytics-placement-highlight">
@@ -309,6 +373,7 @@ function Analytics() {
               <span className="analytics-placement-caption">
                 Overall placement rate
               </span>
+
               <div className="analytics-placement-number">
                 {placementRate}
                 <span>%</span>
@@ -316,11 +381,14 @@ function Analytics() {
             </div>
 
             <div
-  className="analytics-placement-ring"
-  style={{
-    "--placement-rate": `${Math.min(100, Math.max(0, placementRate))}%`,
-  }}
->
+              className="analytics-placement-ring"
+              style={{
+                "--placement-rate": `${Math.min(
+                  100,
+                  Math.max(0, placementRate)
+                )}%`,
+              }}
+            >
               <div className="analytics-placement-ring-inner">
                 <strong>{placementRate}%</strong>
                 <span>Placed</span>
@@ -332,7 +400,10 @@ function Analytics() {
             <div
               className="analytics-placement-fill"
               style={{
-                width: `${Math.max(0, Math.min(placementRate, 100))}%`,
+                width: `${Math.max(
+                  0,
+                  Math.min(placementRate, 100)
+                )}%`,
               }}
             />
           </div>
@@ -344,7 +415,11 @@ function Analytics() {
             </div>
 
             <div>
-              <strong>{formatNumber(Math.max(0, totalStudents - placedStudents))}</strong>
+              <strong>
+                {formatNumber(
+                  Math.max(0, totalStudents - placedStudents)
+                )}
+              </strong>
               <span>Not yet placed</span>
             </div>
           </div>
@@ -359,9 +434,13 @@ function Analytics() {
       <section className="analytics-panel analytics-department-panel">
         <div className="analytics-panel-heading">
           <div>
-            <span className="analytics-overline">ACADEMIC PERFORMANCE</span>
+            <span className="analytics-overline">
+              ACADEMIC PERFORMANCE
+            </span>
             <h2>Department-wise Placements</h2>
-            <p>Compare placement outcomes across NIT Warangal departments</p>
+            <p>
+              Compare placement outcomes across NIT Warangal departments
+            </p>
           </div>
 
           <span className="analytics-panel-icon">▥</span>
@@ -383,7 +462,10 @@ function Analytics() {
             {departments.map((department, index) => {
               const rate = Math.max(
                 0,
-                Math.min(Number(department.placementRate || 0), 100)
+                Math.min(
+                  Number(department.placementRate || 0),
+                  100
+                )
               );
 
               return (
@@ -395,12 +477,18 @@ function Analytics() {
                     <span className="analytics-department-rank">
                       {String(index + 1).padStart(2, "0")}
                     </span>
+
                     <strong>{department.name}</strong>
                   </div>
 
                   <div className="analytics-department-count">
-                    <strong>{formatNumber(department.placed)}</strong>
-                    <span> / {formatNumber(department.students)}</span>
+                    <strong>
+                      {formatNumber(department.placed)}
+                    </strong>
+                    <span>
+                      {" / "}
+                      {formatNumber(department.students)}
+                    </span>
                   </div>
 
                   <div className="analytics-department-bar">
@@ -429,7 +517,9 @@ function Analytics() {
         <article className="analytics-panel analytics-recruiters-panel">
           <div className="analytics-panel-heading">
             <div>
-              <span className="analytics-overline">HIRING PARTNERS</span>
+              <span className="analytics-overline">
+                HIRING PARTNERS
+              </span>
               <h2>Top Recruiters</h2>
               <p>Leading companies by recorded offers</p>
             </div>
@@ -446,7 +536,9 @@ function Analytics() {
               {recruiters.map((company, index) => {
                 const maxOffers = Math.max(
                   1,
-                  ...recruiters.map((item) => Number(item.offers || 0))
+                  ...recruiters.map((item) =>
+                    Number(item.offers || 0)
+                  )
                 );
 
                 const percentage =
@@ -457,7 +549,9 @@ function Analytics() {
                     className="analytics-recruiter-item"
                     key={company.company}
                   >
-                    <span className={`analytics-recruiter-rank rank-${index + 1}`}>
+                    <span
+                      className={`analytics-recruiter-rank rank-${index + 1}`}
+                    >
                       {String(index + 1).padStart(2, "0")}
                     </span>
 
@@ -491,12 +585,16 @@ function Analytics() {
         <article className="analytics-panel analytics-deadlines-panel">
           <div className="analytics-panel-heading">
             <div>
-              <span className="analytics-overline">ACTION REQUIRED</span>
+              <span className="analytics-overline">
+                ACTION REQUIRED
+              </span>
               <h2>Upcoming Deadlines</h2>
               <p>Keep track of approaching drive closing dates</p>
             </div>
 
-            <span className="analytics-panel-icon deadline-icon">◷</span>
+            <span className="analytics-panel-icon deadline-icon">
+              ◷
+            </span>
           </div>
 
           {deadlines.length === 0 ? (
@@ -520,11 +618,13 @@ function Analytics() {
                           { day: "2-digit" }
                         )}
                       </strong>
+
                       <span>
-                        {new Date(drive.lastDate).toLocaleDateString(
-                          "en-IN",
-                          { month: "short" }
-                        ).toUpperCase()}
+                        {new Date(drive.lastDate)
+                          .toLocaleDateString("en-IN", {
+                            month: "short",
+                          })
+                          .toUpperCase()}
                       </span>
                     </div>
 
@@ -548,7 +648,6 @@ function Analytics() {
         </article>
       </section>
 
-
       {/* KPI DETAIL MODAL */}
       {selectedMetric && (
         <div
@@ -567,7 +666,11 @@ function Analytics() {
                 <span className="analytics-overline">
                   PLACEMENT INSIGHTS
                 </span>
-                <h2 id="analytics-modal-title">{selectedMetric}</h2>
+
+                <h2 id="analytics-modal-title">
+                  {selectedMetric}
+                </h2>
+
                 <p>
                   Detailed breakdown from your ApplyTrack placement data.
                 </p>
@@ -594,14 +697,19 @@ function Analytics() {
                 <h3>Status breakdown</h3>
 
                 {statusData.map((status) => (
-                  <div className="analytics-detail-row" key={status.name}>
+                  <div
+                    className="analytics-detail-row"
+                    key={status.name}
+                  >
                     <div className="analytics-detail-row-top">
                       <span>
                         <i style={{ background: status.color }} />
                         {status.name}
                       </span>
+
                       <strong>
-                        {formatNumber(status.count)} · {status.percentage.toFixed(1)}%
+                        {formatNumber(status.count)} ·{" "}
+                        {status.percentage.toFixed(1)}%
                       </strong>
                     </div>
 
@@ -627,12 +735,16 @@ function Analytics() {
                     <span>Students placed</span>
                     <strong>{formatNumber(placedStudents)}</strong>
                   </div>
+
                   <div>
                     <span>Students not yet placed</span>
                     <strong>
-                      {formatNumber(Math.max(0, totalStudents - placedStudents))}
+                      {formatNumber(
+                        Math.max(0, totalStudents - placedStudents)
+                      )}
                     </strong>
                   </div>
+
                   <div>
                     <span>Total students</span>
                     <strong>{formatNumber(totalStudents)}</strong>
@@ -653,15 +765,24 @@ function Analytics() {
                     >
                       <div className="analytics-detail-row-top">
                         <span>{department.name}</span>
+
                         <strong>
-                          {formatNumber(department.placed)} / {formatNumber(department.students)}
+                          {formatNumber(department.placed)} /{" "}
+                          {formatNumber(department.students)}
                         </strong>
                       </div>
+
                       <div className="analytics-mini-track">
                         <div
                           className="analytics-detail-bar"
                           style={{
-                            width: `${Math.min(100, Math.max(0, department.placementRate || 0))}%`,
+                            width: `${Math.min(
+                              100,
+                              Math.max(
+                                0,
+                                department.placementRate || 0
+                              )
+                            )}%`,
                           }}
                         />
                       </div>
@@ -687,7 +808,11 @@ function Analytics() {
                   </div>
                 ) : (
                   [...departments]
-                    .sort((a, b) => b.placementRate - a.placementRate)
+                    .sort(
+                      (a, b) =>
+                        Number(b.placementRate || 0) -
+                        Number(a.placementRate || 0)
+                    )
                     .map((department) => (
                       <div
                         className="analytics-detail-row"
@@ -695,13 +820,22 @@ function Analytics() {
                       >
                         <div className="analytics-detail-row-top">
                           <span>{department.name}</span>
-                          <strong>{department.placementRate}%</strong>
+                          <strong>
+                            {department.placementRate}%
+                          </strong>
                         </div>
+
                         <div className="analytics-mini-track">
                           <div
                             className="analytics-detail-bar"
                             style={{
-                              width: `${Math.min(100, Math.max(0, department.placementRate || 0))}%`,
+                              width: `${Math.min(
+                                100,
+                                Math.max(
+                                  0,
+                                  department.placementRate || 0
+                                )
+                              )}%`,
                             }}
                           />
                         </div>
@@ -719,14 +853,14 @@ function Analytics() {
                   <strong>{formatNumber(activeDrives)}</strong>
                 </div>
 
-                <h3>Upcoming drive deadlines</h3>
+                <h3>All active placement drives</h3>
 
-                {deadlines.length === 0 ? (
+                {activeDriveList.length === 0 ? (
                   <div className="analytics-empty">
-                    No upcoming drive deadlines available.
+                    No active placement drives currently available.
                   </div>
                 ) : (
-                  deadlines.map((drive) => {
+                  activeDriveList.map((drive) => {
                     const deadline = getDeadlineInfo(drive.lastDate);
 
                     return (
@@ -736,10 +870,19 @@ function Analytics() {
                       >
                         <div>
                           <strong>{drive.companyName}</strong>
+
                           <span>{drive.role}</span>
+
                           <small>
                             Deadline:{" "}
-                            {new Date(drive.lastDate).toLocaleDateString("en-IN")}
+                            {new Date(drive.lastDate).toLocaleDateString(
+                              "en-IN"
+                            )}
+                          </small>
+
+                          <small>
+                            Applicants:{" "}
+                            {formatNumber(drive.applicants)}
                           </small>
                         </div>
 
@@ -756,7 +899,8 @@ function Analytics() {
                 )}
 
                 <p className="analytics-modal-footnote">
-                  Showing the upcoming deadlines returned by your placement database.
+                  Showing all drives whose application deadlines have
+                  not passed.
                 </p>
               </div>
             )}
@@ -764,9 +908,12 @@ function Analytics() {
         </div>
       )}
 
+      {/* FOOTER */}
       <footer className="analytics-footer">
         <span className="analytics-footer-dot" />
-        <span>Placement data is retrieved live from your ApplyTrack database.</span>
+        <span>
+          Placement data is retrieved live from your ApplyTrack database.
+        </span>
       </footer>
 
     </main>
