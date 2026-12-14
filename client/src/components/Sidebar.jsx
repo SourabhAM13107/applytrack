@@ -15,6 +15,8 @@ const STUDENT_LINKS = [
 const ADMIN_LINKS = [
   { to: "/admin", icon: "📊", label: "Overview" },
   { to: "/admin/students", icon: "🎓", label: "Students" },
+  { to: "/admin/applications", icon: "📋", label: "Applications" },
+  { to: "/admin/analytics", icon: "📈", label: "Analytics" },
   { to: "/post-drive", icon: "➕", label: "Post Drive" },
 ];
 
