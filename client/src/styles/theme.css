@@ -7479,3 +7479,368 @@ button {
 :root[data-theme="dark"] .dashboard-calendar-link:hover {
   background: #394A25;
 }
+
+
+/* =========================================
+   APPLYTRACK — EXPLORE DRIVES THEME
+   Corporate Navy & Gold / Graphite & Lime
+========================================= */
+
+.student-drives-page {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Page heading */
+
+.student-drives-page .drives-heading h1 {
+  color: var(--text);
+}
+
+.student-drives-page .drives-count {
+  background: var(--card);
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.student-drives-page .drives-count strong {
+  color: var(--accent);
+}
+
+/* Profile reminder */
+
+.student-drives-page .drive-profile-alert {
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
+}
+
+.student-drives-page .drive-profile-alert a {
+  color: var(--accent-dark);
+}
+
+/* Search and filters */
+
+.student-drives-page .drives-toolbar {
+  background: var(--card);
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.student-drives-page .drives-search {
+  background: var(--card-soft);
+  border-color: var(--border);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.student-drives-page .drives-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+.student-drives-page .drives-search > span {
+  color: var(--muted);
+}
+
+.student-drives-page .drives-search input {
+  background: transparent;
+  color: var(--text);
+}
+
+.student-drives-page .drives-search input::placeholder {
+  color: var(--muted);
+}
+
+.student-drives-page .drives-search-clear {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 19px;
+  cursor: pointer;
+}
+
+.student-drives-page .drives-toolbar > select {
+  background: var(--card-soft);
+  color: var(--text);
+  border-color: var(--border);
+  cursor: pointer;
+}
+
+.student-drives-page .drives-toolbar > select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+/* Results */
+
+.student-drives-page .drives-results-heading h2 {
+  color: var(--text);
+}
+
+.student-drives-page .drives-results-heading p {
+  color: var(--muted);
+}
+
+/* Drive cards */
+
+.student-drives-page .drive-card {
+  background: var(--card);
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.student-drives-page .drive-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+
+.student-drives-page .drive-company-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.student-drives-page .drive-company-mark {
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.student-drives-page .drive-company-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.student-drives-page .drive-company-title h3 {
+  margin: 0 0 5px;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.student-drives-page .drive-company-title .card-sub {
+  color: var(--text-2);
+}
+
+.student-drives-page .drive-card .tag {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid color-mix(in srgb, var(--primary) 16%, transparent);
+}
+
+.student-drives-page .drive-card .details {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card-soft);
+}
+
+.student-drives-page .drive-card .details > div {
+  color: var(--text);
+}
+
+.student-drives-page .drive-card .details > div > span {
+  color: var(--muted);
+}
+
+/* Academic eligibility */
+
+.student-drives-page .drive-eligibility {
+  background: var(--card-soft);
+  border-color: var(--border);
+}
+
+.student-drives-page .drive-eligibility-heading {
+  border-color: var(--border);
+}
+
+.student-drives-page .drive-eligibility-heading > span {
+  color: var(--accent-dark);
+}
+
+.student-drives-page .drive-eligibility-row > span {
+  color: var(--muted);
+}
+
+.student-drives-page .drive-eligibility-row > strong {
+  color: var(--text);
+}
+
+/* Description and links */
+
+.student-drives-page .drive-description {
+  color: var(--text-2);
+}
+
+.student-drives-page .drive-external-link a {
+  color: var(--accent-dark);
+}
+
+.student-drives-page .drive-external-link a:hover {
+  color: var(--primary);
+}
+
+/* Apply button */
+
+.student-drives-page .drive-card .card-footer {
+  border-color: var(--border);
+}
+
+.student-drives-page .drive-card .card-footer button {
+  background: var(--primary);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+.student-drives-page .drive-card .card-footer button:hover {
+  background: var(--primary-hover);
+  color: #FFFFFF;
+}
+
+.student-drives-page .drive-card .card-footer button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Applied status */
+
+.student-drives-page .badge-Applied {
+  background: color-mix(in srgb, var(--success) 13%, var(--card));
+  color: var(--success);
+  border: 1px solid color-mix(in srgb, var(--success) 25%, transparent);
+}
+
+/* Empty and loading states */
+
+.student-drives-page .drives-empty,
+.student-drives-page .drives-loading {
+  background: var(--card);
+  border-color: var(--border);
+}
+
+.student-drives-page .drives-empty > span {
+  color: var(--accent);
+}
+
+.student-drives-page .drives-empty h3 {
+  color: var(--text);
+}
+
+.student-drives-page .drives-empty p,
+.student-drives-page .drives-loading p {
+  color: var(--text-2);
+}
+
+.student-drives-page .drives-empty button {
+  background: var(--primary);
+  color: #FFFFFF;
+  border-color: var(--primary);
+}
+
+.student-drives-page .drives-loading-spinner {
+  width: 28px;
+  height: 28px;
+  margin: 0 auto 14px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: drives-spin 0.8s linear infinite;
+}
+
+@keyframes drives-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Dark mode refinements */
+
+:root[data-theme="dark"] .student-drives-page .drive-profile-alert {
+  background: rgba(132, 210, 11, 0.07);
+  border-color: rgba(132, 210, 11, 0.22);
+}
+
+:root[data-theme="dark"] .student-drives-page .drive-profile-alert a,
+:root[data-theme="dark"] .student-drives-page .drive-eligibility-heading > span,
+:root[data-theme="dark"] .student-drives-page .drive-external-link a {
+  color: #A6D957;
+}
+
+:root[data-theme="dark"] .student-drives-page .drive-eligibility {
+  background: #202020;
+  border-color: #383838;
+}
+
+:root[data-theme="dark"] .student-drives-page .drive-card .details {
+  background: #202020;
+  border-color: #383838;
+}
+
+:root[data-theme="dark"] .student-drives-page .drive-company-mark,
+:root[data-theme="dark"] .student-drives-page .drive-card .tag {
+  background: #303A22;
+  color: #A6D957;
+  border-color: rgba(132, 210, 11, 0.18);
+}
+
+:root[data-theme="dark"] .student-drives-page .drive-card .card-footer button {
+  background: #84D20B;
+  color: #171717;
+  box-shadow: 0 4px 12px rgba(132, 210, 11, 0.12);
+}
+
+:root[data-theme="dark"] .student-drives-page .drive-card .card-footer button:hover {
+  background: #9BE51D;
+  color: #171717;
+}
+
+:root[data-theme="dark"] .student-drives-page .drive-empty,
+:root[data-theme="dark"] .student-drives-page .drives-empty,
+:root[data-theme="dark"] .student-drives-page .drives-loading {
+  background: #202020;
+  border-color: #383838;
+}
+
+:root[data-theme="dark"] .student-drives-page .drives-loading-spinner {
+  border-color: #383838;
+  border-top-color: #84D20B;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .student-drives-page .drive-company-heading {
+    flex-wrap: wrap;
+  }
+
+  .student-drives-page .drive-company-title {
+    flex-basis: calc(100% - 60px);
+  }
+
+  .student-drives-page .drive-card .details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .student-drives-page .drive-card,
+  .student-drives-page .drive-search,
+  .student-drives-page .drive-card .card-footer button {
+    transition: none;
+  }
+
+  .student-drives-page .drives-loading-spinner {
+    animation: none;
+  }
+}

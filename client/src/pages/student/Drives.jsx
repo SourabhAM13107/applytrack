@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { request, sendJson } from "../../api/api";
@@ -9,11 +10,9 @@ function Drives() {
 
   const [drives, setDrives] = useState([]);
   const [catalogue, setCatalogue] = useState(null);
-
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [catalogueError, setCatalogueError] = useState("");
-
   const [message, setMessage] = useState("");
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
@@ -21,55 +20,38 @@ function Drives() {
   const [applyingId, setApplyingId] = useState(null);
 
   const academicProfileComplete = Boolean(
-    user.programmeId && user.expectedGraduationYear
+    user?.programmeId && user?.expectedGraduationYear
   );
 
-  // =====================================
-  // LOAD ELIGIBLE DRIVES
-  // =====================================
-
   async function loadDrives(showLoader = true) {
-    if (showLoader) {
-      setLoading(true);
-    }
+    if (showLoader) setLoading(true);
 
     setError("");
 
     try {
       const data = await request(
-        `/api/drives?userId=${encodeURIComponent(user._id)}`
+        `/api/drives?userId=${encodeURIComponent(user?._id || "")}`
       );
 
-      setDrives(data);
-
+      setDrives(Array.isArray(data) ? data : []);
     } catch (err) {
       setError(err.message || "Unable to load drives.");
-
     } finally {
       setLoading(false);
     }
   }
-
-  // =====================================
-  // LOAD ACADEMIC CATALOGUE
-  // =====================================
 
   useEffect(() => {
     let cancelled = false;
 
     async function loadCatalogue() {
       try {
-        const data = await request(
-          "/api/users/academic-options"
-        );
+        const data = await request("/api/users/academic-options");
 
-        if (!cancelled) {
-          setCatalogue(data);
-        }
-
+        if (!cancelled) setCatalogue(data);
       } catch (err) {
         if (!cancelled) {
-          setCatalogueError(err.message);
+          setCatalogueError(err.message || "Unable to load academic options.");
         }
       }
     }
@@ -81,31 +63,21 @@ function Drives() {
     };
   }, []);
 
-  // =====================================
-  // INITIAL DRIVE LOADING
-  // =====================================
-
   useEffect(() => {
     loadDrives();
 
-  }, [user._id]);
-
-  // =====================================
-  // ACADEMIC LABEL HELPERS
-  // =====================================
+    // loadDrives is intentionally called when the user ID changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?._id]);
 
   function getDepartmentName(code) {
-    if (code === "ALL") {
-      return "All departments";
-    }
+    if (code === "ALL") return "All departments";
 
     const unit = catalogue?.academicUnits?.find(
       (item) => item.code === code
     );
 
-    return unit
-      ? `${unit.code} — ${unit.name}`
-      : code;
+    return unit ? `${unit.code} — ${unit.name}` : code;
   }
 
   function getProgrammeName(id) {
@@ -113,9 +85,7 @@ function Drives() {
       (item) => item.id === id
     );
 
-    if (!programme) {
-      return id;
-    }
+    if (!programme) return id;
 
     return (
       `${programme.programmeName}` +
@@ -125,87 +95,25 @@ function Drives() {
     );
   }
 
-  // =====================================
-  // APPLY TO DRIVE
-  // =====================================
-
   async function handleApply(driveId) {
     setMessage("");
     setError("");
-
     setApplyingId(driveId);
 
     try {
-      await sendJson(
-        "/api/applications",
-        "POST",
-        {
-          userId: user._id,
-          driveId,
-        }
-      );
+      await sendJson("/api/applications", "POST", {
+        userId: user._id,
+        driveId,
+      });
 
       setMessage("Application submitted successfully!");
-
       await loadDrives(false);
-
     } catch (err) {
-      setError(err.message);
-
+      setError(err.message || "Unable to submit your application.");
     } finally {
       setApplyingId(null);
     }
   }
-
-  // =====================================
-  // LOADING STATE
-  // =====================================
-
-  if (loading) {
-    return (
-      <div className="drives-loading">
-        <p>Finding placement opportunities for you...</p>
-      </div>
-    );
-  }
-
-  // =====================================
-  // SEARCH AND FILTER
-  // =====================================
-
-  const visibleDrives = drives.filter((drive) => {
-    const searchValue = search.toLowerCase();
-
-    const matchesSearch =
-      drive.companyName.toLowerCase().includes(searchValue) ||
-      drive.role.toLowerCase().includes(searchValue);
-
-    const matchesType =
-      typeFilter === "" ||
-      drive.driveType === typeFilter;
-
-    return matchesSearch && matchesType;
-  });
-
-  // =====================================
-  // SORT DRIVES
-  // =====================================
-
-  visibleDrives.sort((a, b) => {
-    if (sortBy === "package") {
-      return (b.packageLPA || 0) - (a.packageLPA || 0);
-    }
-
-    if (sortBy === "cgpa") {
-      return (a.minCGPA || 0) - (b.minCGPA || 0);
-    }
-
-    return new Date(a.lastDate) - new Date(b.lastDate);
-  });
-
-  // =====================================
-  // RENDER ELIGIBILITY INFORMATION
-  // =====================================
 
   function renderEligibility(drive) {
     const departments = drive.eligibleDepartments || [];
@@ -215,7 +123,6 @@ function Drives() {
 
     return (
       <div className="drive-eligibility">
-
         <div className="drive-eligibility-heading">
           <strong>Academic eligibility</strong>
           <span>Who can apply?</span>
@@ -226,23 +133,23 @@ function Drives() {
           <strong>
             {departments.includes("ALL")
               ? "All departments"
-              : departments.map(getDepartmentName).join(", ")}
+              : departments.length
+                ? departments.map(getDepartmentName).join(", ")
+                : "Not specified"}
           </strong>
         </div>
 
         <div className="drive-eligibility-row">
           <span>Degrees</span>
           <strong>
-            {degrees.length > 0
-              ? degrees.join(", ")
-              : "All degrees"}
+            {degrees.length ? degrees.join(", ") : "All degrees"}
           </strong>
         </div>
 
         <div className="drive-eligibility-row">
           <span>Programmes</span>
           <strong>
-            {programmes.length > 0
+            {programmes.length
               ? programmes.map(getProgrammeName).join(", ")
               : "All matching programmes"}
           </strong>
@@ -251,34 +158,61 @@ function Drives() {
         <div className="drive-eligibility-row">
           <span>Graduation batches</span>
           <strong>
-            {batches.length > 0
-              ? batches.join(", ")
-              : "All batches"}
+            {batches.length ? batches.join(", ") : "All batches"}
           </strong>
         </div>
-
       </div>
     );
   }
 
-  // =====================================
-  // MAIN UI
-  // =====================================
+  const searchValue = search.trim().toLowerCase();
+
+  const visibleDrives = drives
+    .filter((drive) => {
+      const company = (drive.companyName || "").toLowerCase();
+      const role = (drive.role || "").toLowerCase();
+
+      const matchesSearch =
+        company.includes(searchValue) || role.includes(searchValue);
+
+      const matchesType =
+        !typeFilter || drive.driveType === typeFilter;
+
+      return matchesSearch && matchesType;
+    })
+    .sort((a, b) => {
+      if (sortBy === "package") {
+        return (Number(b.packageLPA) || 0) - (Number(a.packageLPA) || 0);
+      }
+
+      if (sortBy === "cgpa") {
+        return (Number(a.minCGPA) || 0) - (Number(b.minCGPA) || 0);
+      }
+
+      const dateA = new Date(a.lastDate).getTime();
+      const dateB = new Date(b.lastDate).getTime();
+
+      return (
+        (Number.isNaN(dateA) ? Infinity : dateA) -
+        (Number.isNaN(dateB) ? Infinity : dateB)
+      );
+    });
+
+  if (loading) {
+    return (
+      <div className="drives-loading">
+        <div className="drives-loading-spinner" />
+        <p>Finding placement opportunities for you...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="student-drives-page">
-
-      {/* PAGE HEADING */}
-
       <header className="drives-heading">
-
         <div>
-          <span className="admin-eyebrow">
-            CAMPUS RECRUITMENT
-          </span>
-
+          <span className="admin-eyebrow">CAMPUS RECRUITMENT</span>
           <h1>Placement Opportunities</h1>
-
           <p>
             Explore internships and full-time opportunities
             matching your academic profile.
@@ -289,18 +223,12 @@ function Drives() {
           <strong>{drives.length}</strong>
           <span>Eligible drives</span>
         </div>
-
       </header>
 
-      {/* ACADEMIC PROFILE REMINDER */}
-
       {!academicProfileComplete && (
-
         <div className="drive-profile-alert">
-
           <div>
             <strong>Complete your academic profile</strong>
-
             <p>
               Add your degree, programme and graduating batch
               to receive opportunities targeted specifically
@@ -311,128 +239,97 @@ function Drives() {
           <Link to="/account?tab=profile">
             Complete profile →
           </Link>
-
         </div>
-
       )}
 
-      {/* MESSAGES */}
-
       {message && (
-        <div className="alert alert-success">
+        <div className="alert alert-success" role="status">
           {message}
         </div>
       )}
 
       {error && (
-        <div className="alert alert-error">
+        <div className="alert alert-error" role="alert">
           {error}
         </div>
       )}
 
       {catalogueError && (
-        <div className="alert alert-error">
+        <div className="alert alert-error" role="alert">
           Academic eligibility labels could not be loaded.
           Please refresh the page.
         </div>
       )}
 
-      {/* =================================
-          SEARCH AND FILTER TOOLBAR
-          ================================= */}
-
       <section className="drives-toolbar">
-
-        <div className="drives-search">
-
-          <span>⌕</span>
-
+        <label className="drives-search">
+          <span aria-hidden="true">⌕</span>
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search companies or job roles..."
+            aria-label="Search companies or job roles"
           />
-
-        </div>
+          {search && (
+            <button
+              type="button"
+              className="drives-search-clear"
+              onClick={() => setSearch("")}
+              aria-label="Clear search"
+            >
+              ×
+            </button>
+          )}
+        </label>
 
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
+          aria-label="Filter by drive type"
         >
-
           <option value="">All drive types</option>
-
           {DRIVE_TYPES.map((type) => (
             <option key={type} value={type}>
               {type}
             </option>
           ))}
-
         </select>
 
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
+          aria-label="Sort opportunities"
         >
-
-          <option value="lastDate">
-            Deadline: Soonest
-          </option>
-
-          <option value="package">
-            Package: Highest
-          </option>
-
-          <option value="cgpa">
-            CGPA: Lowest
-          </option>
-
+          <option value="lastDate">Deadline: Soonest</option>
+          <option value="package">Package: Highest</option>
+          <option value="cgpa">CGPA: Lowest</option>
         </select>
-
       </section>
 
-      {/* =================================
-          DRIVE RESULTS
-          ================================= */}
-
       <div className="drives-results-heading">
-
         <div>
           <h2>Available opportunities</h2>
-
           <p>
             Showing {visibleDrives.length} of {drives.length} drives
           </p>
         </div>
-
       </div>
 
       {drives.length === 0 ? (
-
         <div className="drives-empty">
-
           <span>◇</span>
-
           <h3>No eligible drives currently</h3>
-
           <p>
             New placement opportunities will appear here
             when they match your academic profile.
           </p>
-
         </div>
-
       ) : visibleDrives.length === 0 ? (
-
         <div className="drives-empty">
-
+          <span>⌕</span>
           <h3>No matching opportunities</h3>
-
-          <p>
-            Try changing your search or drive-type filter.
-          </p>
-
+          <p>Try changing your search or drive-type filter.</p>
           <button
             onClick={() => {
               setSearch("");
@@ -441,42 +338,32 @@ function Drives() {
           >
             Clear filters
           </button>
-
         </div>
-
       ) : (
-
-        <div className="card-grid">
-
+        <div className="card-grid drives-card-grid">
           {visibleDrives.map((drive) => (
-
             <article
               key={drive._id}
               className="card drive-card"
             >
+              <div className="drive-company-heading">
+                <div className="drive-company-mark">
+                  {(drive.companyName || "C").charAt(0).toUpperCase()}
+                </div>
 
-              {/* COMPANY HEADER */}
-
-              <div className="card-header">
-
-                <div>
-                  <h3>{drive.companyName}</h3>
-
+                <div className="drive-company-title">
+                  <h3>{drive.companyName || "Company"}</h3>
                   <p className="card-sub">
-                    {drive.role}
+                    {drive.role || "Role not specified"}
                   </p>
                 </div>
 
                 <span className="tag">
-                  {drive.driveType}
+                  {drive.driveType || "Opportunity"}
                 </span>
-
               </div>
 
-              {/* COMPANY DETAILS */}
-
               <div className="details">
-
                 {drive.packageLPA !== undefined && (
                   <div>
                     <span>Package</span>
@@ -500,7 +387,7 @@ function Drives() {
 
                 <div>
                   <span>Work mode</span>
-                  {drive.workMode}
+                  {drive.workMode || "Not specified"}
                 </div>
 
                 <div>
@@ -510,26 +397,19 @@ function Drives() {
 
                 <div>
                   <span>Last date</span>
-                  {new Date(
-                    drive.lastDate
-                  ).toLocaleDateString("en-IN")}
+                  {drive.lastDate
+                    ? new Date(drive.lastDate).toLocaleDateString("en-IN")
+                    : "Not specified"}
                 </div>
-
               </div>
 
-              {/* ACADEMIC ELIGIBILITY */}
-
               {renderEligibility(drive)}
-
-              {/* COMPANY DESCRIPTION */}
 
               {drive.description && (
                 <p className="drive-description">
                   {drive.description}
                 </p>
               )}
-
-              {/* EXTERNAL APPLICATION LINK */}
 
               {drive.applyLink && (
                 <p className="drive-external-link">
@@ -543,18 +423,12 @@ function Drives() {
                 </p>
               )}
 
-              {/* APPLICATION ACTION */}
-
               <div className="card-footer">
-
                 {drive.applied ? (
-
                   <span className="badge badge-Applied">
                     Applied
                   </span>
-
                 ) : (
-
                   <button
                     onClick={() => handleApply(drive._id)}
                     disabled={applyingId !== null}
@@ -563,19 +437,12 @@ function Drives() {
                       ? "Applying..."
                       : "Apply now →"}
                   </button>
-
                 )}
-
               </div>
-
             </article>
-
           ))}
-
         </div>
-
       )}
-
     </div>
   );
 }
