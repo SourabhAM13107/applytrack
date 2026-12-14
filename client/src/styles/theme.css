@@ -31,26 +31,32 @@ button {
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --page: #11131c;
-  --surface: #1b1e2b;
-  --card: #242839;
+  /* Graphite & Lime — aligned with base.css */
+  --page: #171717;
+  --surface: #1d1d1d;
+  --card: #262626;
+  --card-soft: #202020;
 
-  --text: #edf0fa;
-  --text-2: #b1b8cc;
-  --muted: #858da5;
-  --border: #34394e;
+  --text: #fafafa;
+  --text-2: #c4c4c4;
+  --muted: #929292;
+  --border: #383838;
 
-  --accent: #a78bfa;
-  --accent-dark: #8b5cf6;
-  --accent-light: #c4b5fd;
-  --highlight: #f472b6;
+  --accent: #84d20b;
+  --accent-dark: #6eaf08;
+  --accent-light: #e9ffc7;
+  --highlight: #9be51d;
 
-  --success: #4ade80;
-  --warning: #fbbf24;
-  --danger: #f87171;
-  --info: #60a5fa;
+  --primary: #84d20b;
+  --primary-hover: #9be51d;
+  --primary-soft: #303a22;
 
-  --shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
+  --success: #84d20b;
+  --warning: #e6b94f;
+  --danger: #f07171;
+  --info: #69a9f5;
+
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
 }
 
 /* =========================================
@@ -6718,4 +6724,758 @@ button {
 :root[data-theme="dark"] .app-layout .sidebar .wm-dot {
   background: #55dfbd;
   box-shadow: 0 0 10px rgba(85, 223, 189, 0.45);
+}
+
+/* =========================================================
+   APPLYTRACK — CORPORATE NAVY & GOLD / GRAPHITE & LIME
+   Final palette alignment layer.
+   Existing page-specific layout and component rules above
+   are intentionally preserved.
+   ========================================================= */
+
+/* Shared semantic aliases: light mode inherits base.css tokens. */
+:root {
+  --highlight: var(--accent-light);
+}
+
+/* Light mode: keep surfaces crisp and accents restrained. */
+:root:not([data-theme="dark"]) .tag,
+:root:not([data-theme="dark"]) .chip,
+:root:not([data-theme="dark"]) .pill,
+:root:not([data-theme="dark"]) .acct-tab,
+:root:not([data-theme="dark"]) .dl-date,
+:root:not([data-theme="dark"]) .menu-icon {
+  border-color: var(--border);
+}
+
+:root:not([data-theme="dark"]) .section-title,
+:root:not([data-theme="dark"]) .admin-eyebrow,
+:root:not([data-theme="dark"]) .admin-kpi-more,
+:root:not([data-theme="dark"]) .admin-detail-number {
+  color: var(--primary);
+}
+
+:root:not([data-theme="dark"]) .chip-on,
+:root:not([data-theme="dark"]) .pill-on,
+:root:not([data-theme="dark"]) .acct-tab.on {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+/* Dark mode: core surfaces and controls. */
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .login-page {
+  background: var(--page);
+  color: var(--text);
+}
+
+:root[data-theme="dark"] .sidebar,
+:root[data-theme="dark"] .topbar,
+:root[data-theme="dark"] .main,
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .form-section,
+:root[data-theme="dark"] .acct-card,
+:root[data-theme="dark"] .admin-section,
+:root[data-theme="dark"] .students-table-section,
+:root[data-theme="dark"] .students-toolbar,
+:root[data-theme="dark"] .student-profile-card,
+:root[data-theme="dark"] .student-application-card,
+:root[data-theme="dark"] .admin-detail-modal,
+:root[data-theme="dark"] .student-detail-panel,
+:root[data-theme="dark"] .dialog,
+:root[data-theme="dark"] .menu,
+:root[data-theme="dark"] .login-panel {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .admin-kpi-card,
+:root[data-theme="dark"] .students-summary-card,
+:root[data-theme="dark"] .admin-drive-card,
+:root[data-theme="dark"] .admin-quick-card,
+:root[data-theme="dark"] .dashboard-quick-card {
+  background: var(--card);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] .students-search {
+  background: var(--card-soft);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] input:focus,
+:root[data-theme="dark"] select:focus,
+:root[data-theme="dark"] textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(132, 210, 11, 0.16);
+}
+
+/* Dark mode: navigation and interactive surfaces. */
+:root[data-theme="dark"] .nav-icon,
+:root[data-theme="dark"] .toggle-btn,
+:root[data-theme="dark"] .dl-date,
+:root[data-theme="dark"] .dl-group-head em,
+:root[data-theme="dark"] .recruiter-rank,
+:root[data-theme="dark"] .students-page-label,
+:root[data-theme="dark"] .student-department,
+:root[data-theme="dark"] .students-pagination button,
+:root[data-theme="dark"] .admin-view-btn,
+:root[data-theme="dark"] .admin-delete-btn {
+  background: var(--card);
+  color: var(--text-2);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .nav a {
+  color: var(--text-2);
+}
+
+:root[data-theme="dark"] .nav a:hover,
+:root[data-theme="dark"] .toggle-btn:hover,
+:root[data-theme="dark"] .menu-item:hover,
+:root[data-theme="dark"] .students-table tbody tr:hover {
+  background: var(--primary-soft);
+  color: var(--accent-light);
+}
+
+:root[data-theme="dark"] .nav a.active,
+:root[data-theme="dark"] .chip-on,
+:root[data-theme="dark"] .pill-on,
+:root[data-theme="dark"] .acct-tab.on {
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  color: #171717;
+  border-color: var(--accent);
+}
+
+:root[data-theme="dark"] .side-user,
+:root[data-theme="dark"] .menu-head {
+  background: var(--primary-soft);
+  color: var(--text);
+}
+
+:root[data-theme="dark"] .side-out,
+:root[data-theme="dark"] .menu-out {
+  background: var(--card);
+  color: var(--danger);
+  border-color: var(--border);
+}
+
+/* Dark mode: headings, supporting text and links. */
+:root[data-theme="dark"] h1,
+:root[data-theme="dark"] .section-title,
+:root[data-theme="dark"] .dialog-title {
+  color: var(--text);
+}
+
+:root[data-theme="dark"] h2,
+:root[data-theme="dark"] h3,
+:root[data-theme="dark"] .admin-section-heading h2,
+:root[data-theme="dark"] .students-table-heading h2 {
+  color: var(--text);
+}
+
+:root[data-theme="dark"] p,
+:root[data-theme="dark"] .admin-kpi-description,
+:root[data-theme="dark"] .admin-insight-main span,
+:root[data-theme="dark"] .admin-insight-main small,
+:root[data-theme="dark"] .students-table-heading p,
+:root[data-theme="dark"] .student-identity small {
+  color: var(--text-2);
+}
+
+:root[data-theme="dark"] .admin-kpi-more,
+:root[data-theme="dark"] .admin-detail-number,
+:root[data-theme="dark"] .student-view-button {
+  color: var(--accent);
+}
+
+/* Dark mode: progress tracks and restrained lime highlights. */
+:root[data-theme="dark"] .bar-track,
+:root[data-theme="dark"] .dl-progress,
+:root[data-theme="dark"] .admin-progress-track,
+:root[data-theme="dark"] .dashboard-progress-bar {
+  background: #383838;
+}
+
+:root[data-theme="dark"] .admin-progress-fill {
+  background: linear-gradient(90deg, var(--accent-dark), var(--accent));
+}
+
+:root[data-theme="dark"] .admin-kpi-card.purple .admin-kpi-icon,
+:root[data-theme="dark"] .quick-icon.purple,
+:root[data-theme="dark"] .menu-icon,
+:root[data-theme="dark"] .dialog-icon {
+  color: var(--accent);
+  background: rgba(132, 210, 11, 0.12);
+}
+
+/* Dark mode: theme switches use the same graphite palette. */
+:root[data-theme="dark"] .theme-toggle,
+:root[data-theme="dark"] .login-theme-toggle {
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+:root[data-theme="dark"] .theme-toggle:hover,
+:root[data-theme="dark"] .login-theme-toggle:hover {
+  background: var(--primary-soft);
+}
+
+:root[data-theme="dark"] .theme-switch-knob {
+  background: var(--accent);
+}
+
+/* Keep status colours semantically distinct in both themes. */
+:root[data-theme="dark"] .badge-Applied,
+:root[data-theme="dark"] .student-status-badge.applied {
+  background: rgba(105, 169, 245, 0.14);
+  color: #8fc1ff;
+}
+
+:root[data-theme="dark"] .badge-Interview,
+:root[data-theme="dark"] .student-status-badge.interview,
+:root[data-theme="dark"] .u-soon {
+  background: rgba(230, 185, 79, 0.14);
+  color: #f0ca70;
+}
+
+:root[data-theme="dark"] .badge-Offer,
+:root[data-theme="dark"] .student-status-badge.offer,
+:root[data-theme="dark"] .u-ok {
+  background: rgba(132, 210, 11, 0.14);
+  color: #a9ed45;
+}
+
+:root[data-theme="dark"] .badge-Rejected,
+:root[data-theme="dark"] .student-status-badge.rejected,
+:root[data-theme="dark"] .u-hot {
+  background: rgba(240, 113, 113, 0.14);
+  color: #ff9292;
+}
+
+
+/* =========================================
+   APPLYTRACK — FINAL THEME CONSISTENCY
+   Corporate Navy & Gold / Graphite & Lime
+   Append at the END of theme.css
+========================================= */
+
+/* Admin and quick-action purple accents */
+.admin-kpi-card.purple .admin-kpi-icon,
+.quick-icon.purple {
+  color: var(--accent-dark);
+  background: var(--primary-soft);
+}
+
+/* Applications selected state */
+.applications-stat-card.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+/* Analytics palette */
+.analytics-page {
+  --analytics-violet: var(--accent);
+}
+
+.analytics-show-more:hover {
+  background: var(--primary-soft);
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+
+/* Premium dashboard — light mode */
+.new-dashboard {
+  --dash-ink: #172B4D;
+  --dash-muted: #8490A3;
+  --dash-border: #E1E6EE;
+  --dash-panel: #FFFFFF;
+  --dash-soft: #F8FAFC;
+  --dash-purple: #B98E35;
+  --dash-green: #21845B;
+}
+
+/* Replace violet dashboard accents with gold */
+.tone-violet .dashboard-stat-icon,
+.dashboard-quick-icon.tone-violet {
+  background: #F3EBD9;
+  color: #A87927;
+}
+
+/* Dark mode refinements */
+:root[data-theme="dark"] .new-dashboard {
+  --dash-ink: #FAFAFA;
+  --dash-muted: #929292;
+  --dash-border: #383838;
+  --dash-panel: #262626;
+  --dash-soft: #202020;
+  --dash-purple: #84D20B;
+  --dash-green: #84D20B;
+}
+
+:root[data-theme="dark"] .tone-violet .dashboard-stat-icon,
+:root[data-theme="dark"] .dashboard-quick-icon.tone-violet {
+  background: #303A22;
+  color: #A6D957;
+}
+
+:root[data-theme="dark"] .admin-kpi-card.purple .admin-kpi-icon,
+:root[data-theme="dark"] .quick-icon.purple {
+  color: #A6D957;
+  background: #303A22;
+}
+
+:root[data-theme="dark"] .applications-stat-card.selected {
+  box-shadow: 0 0 0 2px rgba(132, 210, 11, 0.16);
+}
+
+
+/* =========================================
+   APPLYTRACK — FINAL DARK/LIGHT OVERRIDES
+   Corporate Navy & Gold / Graphite & Lime
+========================================= */
+
+/* Restore the intended dark-mode design tokens.
+   theme.css previously overrode base.css here. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --page: #171717;
+  --surface: #1D1D1D;
+  --card: #262626;
+  --card-soft: #202020;
+
+  --text: #FAFAFA;
+  --text-2: #C4C4C4;
+  --muted: #929292;
+  --border: #383838;
+
+  --primary: #84D20B;
+  --primary-hover: #9BE51D;
+  --primary-soft: #303A22;
+
+  --accent: #84D20B;
+  --accent-dark: #6EAF08;
+  --accent-light: #E9FFC7;
+  --highlight: #A6D957;
+
+  --success: #84D20B;
+  --warning: #E6B94F;
+  --danger: #F07171;
+  --info: #69A9F5;
+
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+}
+
+/* Dark-mode global elements */
+:root[data-theme="dark"] h1 {
+  color: var(--text);
+}
+
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  background: var(--card-soft);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] input:focus,
+:root[data-theme="dark"] select:focus,
+:root[data-theme="dark"] textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(132, 210, 11, 0.15);
+}
+
+:root[data-theme="dark"] .side-user,
+:root[data-theme="dark"] .menu-head {
+  background: linear-gradient(135deg, #262626, #202020);
+}
+
+:root[data-theme="dark"] .tag,
+:root[data-theme="dark"] .menu-icon,
+:root[data-theme="dark"] .dialog-icon {
+  background: var(--primary-soft);
+  color: var(--accent-light);
+}
+
+:root[data-theme="dark"] .nav a:hover,
+:root[data-theme="dark"] .toggle-btn:hover,
+:root[data-theme="dark"] .menu-item:hover,
+:root[data-theme="dark"] .dialog-confirm:hover {
+  background: #303030;
+}
+
+/* Analytics purple accents → theme accent */
+.analytics-page {
+  --analytics-violet: var(--accent);
+}
+
+.analytics-panel-icon {
+  border-color: color-mix(in srgb, var(--accent) 20%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+
+.analytics-recruiter-fill {
+  background: linear-gradient(
+    90deg,
+    var(--info),
+    var(--accent)
+  );
+}
+
+.analytics-detail-total {
+  border-color: color-mix(in srgb, var(--accent) 22%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.analytics-show-more:hover {
+  background: var(--primary-soft);
+}
+
+:root[data-theme="dark"] .analytics-detail-total {
+  background: rgba(132, 210, 11, 0.09);
+}
+
+:root[data-theme="dark"] .analytics-show-more {
+  background: var(--card-soft);
+  border-color: var(--border);
+  color: var(--accent-light);
+}
+
+:root[data-theme="dark"] .analytics-show-more:hover {
+  background: var(--primary-soft);
+  color: var(--accent-light);
+}
+
+/* Dashboard — light mode */
+.new-dashboard {
+  --dash-ink: #172B4D;
+  --dash-muted: #8490A3;
+  --dash-border: #E1E6EE;
+  --dash-panel: #FFFFFF;
+  --dash-soft: #F8FAFC;
+  --dash-purple: #B98E35;
+  --dash-green: #21845B;
+}
+
+.dashboard-loader {
+  border-color: #E1E6EE;
+  border-top-color: #B98E35;
+}
+
+.dashboard-footer span:first-child {
+  color: #C18D36;
+}
+
+.new-dashboard-error button {
+  background: #172B4D;
+}
+
+.tone-violet .dashboard-stat-icon,
+.dashboard-quick-icon.tone-violet {
+  background: #F3EBD9;
+  color: #A87927;
+}
+
+/* Dashboard — dark mode */
+:root[data-theme="dark"] .new-dashboard {
+  --dash-ink: #FAFAFA;
+  --dash-muted: #929292;
+  --dash-border: #383838;
+  --dash-panel: #262626;
+  --dash-soft: #202020;
+  --dash-purple: #84D20B;
+  --dash-green: #84D20B;
+}
+
+:root[data-theme="dark"] .dashboard-welcome {
+  border-color: #383838;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(132, 210, 11, 0.10), transparent 35%),
+    linear-gradient(120deg, #262626, #202020 75%);
+}
+
+:root[data-theme="dark"] .dashboard-welcome h1,
+:root[data-theme="dark"] .dashboard-section-heading h2,
+:root[data-theme="dark"] .dashboard-panel-heading h2,
+:root[data-theme="dark"] .dashboard-preparation h2,
+:root[data-theme="dark"] .dashboard-stat-value,
+:root[data-theme="dark"] .dashboard-progress-total strong,
+:root[data-theme="dark"] .dashboard-drive-info strong,
+:root[data-theme="dark"] .dashboard-deadline-copy strong,
+:root[data-theme="dark"] .dashboard-quick-copy strong {
+  color: #FAFAFA;
+}
+
+:root[data-theme="dark"] .dashboard-academic-tags span {
+  border-color: #383838;
+  background: #303A22;
+  color: #E9FFC7;
+}
+
+:root[data-theme="dark"] .dashboard-stat-card,
+:root[data-theme="dark"] .dashboard-panel,
+:root[data-theme="dark"] .dashboard-quick-card {
+  background: #262626;
+  border-color: #383838;
+}
+
+:root[data-theme="dark"] .dashboard-quick-card:hover {
+  border-color: #84D20B;
+}
+
+:root[data-theme="dark"] .dashboard-progress-bar {
+  background: #383838;
+}
+
+:root[data-theme="dark"] .dashboard-panel-count,
+:root[data-theme="dark"] .dashboard-calendar-link {
+  background: #303A22;
+  color: #E9FFC7;
+}
+
+:root[data-theme="dark"] .dashboard-calendar-nav button {
+  border-color: #383838;
+  background: #262626;
+  color: #C4C4C4;
+}
+
+:root[data-theme="dark"] .dashboard-calendar-nav button:hover,
+:root[data-theme="dark"] .calendar-day:not(.calendar-blank):hover {
+  background: #303A22;
+}
+
+:root[data-theme="dark"] .calendar-day {
+  color: #C4C4C4;
+}
+
+:root[data-theme="dark"] .calendar-today {
+  background: #84D20B !important;
+  color: #171717;
+}
+
+:root[data-theme="dark"] .dashboard-drive-row,
+:root[data-theme="dark"] .dashboard-deadline-row,
+:root[data-theme="dark"] .dashboard-calendar-legend,
+:root[data-theme="dark"] .dashboard-checklist-item {
+  border-color: #383838;
+}
+
+:root[data-theme="dark"] .dashboard-company-mark,
+:root[data-theme="dark"] .dashboard-deadline-date {
+  border-color: #383838;
+  background: #262626;
+}
+
+:root[data-theme="dark"] .dashboard-preparation,
+:root[data-theme="dark"] .dashboard-empty-state,
+:root[data-theme="dark"] .dashboard-inline-empty {
+  background: #202020;
+}
+
+:root[data-theme="dark"] .dashboard-loader {
+  border-color: #383838;
+  border-top-color: #84D20B;
+}
+
+:root[data-theme="dark"] .dashboard-footer span:first-child {
+  color: #A6D957;
+}
+
+:root[data-theme="dark"] .new-dashboard-error button {
+  background: #84D20B;
+  color: #171717;
+}
+
+:root[data-theme="dark"] .tone-violet .dashboard-stat-icon,
+:root[data-theme="dark"] .dashboard-quick-icon.tone-violet {
+  background: #303A22;
+  color: #A6D957;
+}
+
+:root[data-theme="dark"] .admin-kpi-card.purple .admin-kpi-icon,
+:root[data-theme="dark"] .quick-icon.purple {
+  background: #303A22;
+  color: #A6D957;
+}
+
+:root[data-theme="dark"] .applications-stat-card.selected {
+  box-shadow: 0 0 0 2px rgba(132, 210, 11, 0.16);
+}
+
+
+/* =========================================
+   APPLYTRACK — DASHBOARD BRAND FINISH
+========================================= */
+
+/* Shared dashboard accents */
+.new-dashboard {
+  --dash-purple: #C18D36;
+}
+
+.dashboard-eyebrow {
+  color: #A87927;
+}
+
+.dashboard-welcome {
+  border-color: #E8DFC9;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(193, 141, 54, 0.12), transparent 35%),
+    linear-gradient(120deg, #F8F6F0, #FFFFFF 70%);
+}
+
+.dashboard-welcome h1 {
+  color: #172B4D;
+}
+
+.welcome-wave {
+  color: #C18D36;
+}
+
+.dashboard-primary-action,
+.dashboard-primary-action:hover {
+  background: #172B4D;
+  color: #FFFFFF;
+  box-shadow: 0 7px 18px rgba(23, 43, 77, 0.16);
+}
+
+.dashboard-section-heading > a,
+.dashboard-panel-heading > a,
+.dashboard-empty-state a,
+.dashboard-checklist-item a {
+  color: #A87927;
+}
+
+.dashboard-section-heading > a:hover,
+.dashboard-panel-heading > a:hover {
+  color: #172B4D;
+}
+
+.dashboard-panel-count {
+  background: #F3EBD9;
+  color: #A87927;
+}
+
+.dashboard-progress-bar {
+  background: #E8E1D4;
+}
+
+.dashboard-empty-state > span {
+  background: #F3EBD9;
+  color: #A87927;
+}
+
+.dashboard-empty-state a {
+  color: #A87927;
+}
+
+.dashboard-calendar-nav button:hover {
+  border-color: #C18D36;
+  background: #F8F3E8;
+}
+
+.calendar-day:not(.calendar-blank):hover {
+  background: #F3EBD9;
+}
+
+.calendar-today {
+  background: #172B4D !important;
+  color: #FFFFFF;
+}
+
+.dashboard-calendar-legend b {
+  background: #C18D36;
+}
+
+.dashboard-calendar-link {
+  background: #F3EBD9;
+  color: #A87927;
+}
+
+.dashboard-calendar-link:hover {
+  background: #E8DFC9;
+}
+
+.checklist-indicator.pending {
+  background: #F3EBD9;
+  color: #A87927;
+}
+
+/* Dark mode */
+:root[data-theme="dark"] .dashboard-eyebrow {
+  color: #A6D957;
+}
+
+:root[data-theme="dark"] .dashboard-welcome {
+  border-color: #383838;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(132, 210, 11, 0.12), transparent 35%),
+    linear-gradient(120deg, #262626, #202020 70%);
+}
+
+:root[data-theme="dark"] .dashboard-welcome h1 {
+  color: #FAFAFA;
+}
+
+:root[data-theme="dark"] .welcome-wave {
+  color: #A6D957;
+}
+
+:root[data-theme="dark"] .dashboard-primary-action,
+:root[data-theme="dark"] .dashboard-primary-action:hover {
+  background: #84D20B;
+  color: #171717;
+  box-shadow: 0 7px 18px rgba(132, 210, 11, 0.12);
+}
+
+:root[data-theme="dark"] .dashboard-section-heading > a,
+:root[data-theme="dark"] .dashboard-panel-heading > a,
+:root[data-theme="dark"] .dashboard-empty-state a,
+:root[data-theme="dark"] .dashboard-checklist-item a {
+  color: #A6D957;
+}
+
+:root[data-theme="dark"] .dashboard-panel-count,
+:root[data-theme="dark"] .dashboard-empty-state > span,
+:root[data-theme="dark"] .dashboard-calendar-link,
+:root[data-theme="dark"] .checklist-indicator.pending {
+  background: #303A22;
+  color: #A6D957;
+}
+
+:root[data-theme="dark"] .dashboard-progress-bar {
+  background: #383838;
+}
+
+:root[data-theme="dark"] .dashboard-calendar-nav button:hover,
+:root[data-theme="dark"] .calendar-day:not(.calendar-blank):hover {
+  background: #303A22;
+}
+
+:root[data-theme="dark"] .calendar-today {
+  background: #84D20B !important;
+  color: #171717;
+}
+
+:root[data-theme="dark"] .dashboard-calendar-legend b {
+  background: #84D20B;
+}
+
+:root[data-theme="dark"] .dashboard-calendar-link:hover {
+  background: #394A25;
 }

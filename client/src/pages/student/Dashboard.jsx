@@ -36,7 +36,7 @@ const QUICK_ACTIONS = [
 ];
 
 const STATUS_STEPS = [
-  { key: "applied", label: "Applied", color: "#8B7CF6" },
+  { key: "applied", label: "Applied", color: "var(--accent)" },
   { key: "interview", label: "Interview", color: "#4F9CF9" },
   { key: "offer", label: "Offer", color: "#20A779" },
   { key: "rejected", label: "Rejected", color: "#E58A8A" },
@@ -172,12 +172,12 @@ function Dashboard() {
       note: "Total submitted",
     },
     {
-  label: "Applied",
-  value: stats?.applied ?? 0,
-  icon: "▤",
-  tone: "blue",
-  note: "Awaiting further progress",
-},
+      label: "Applied",
+      value: stats?.applied ?? 0,
+      icon: "▤",
+      tone: "blue",
+      note: "Awaiting further progress",
+    },
     {
       label: "Interviews",
       value: stats?.interview ?? 0,
@@ -523,9 +523,7 @@ function Dashboard() {
                   }
                 >
                   {day || ""}
-                  {hasCalendarEvent(day) && (
-                    <i />
-                  )}
+                  {hasCalendarEvent(day) && <i />}
                 </span>
               ))}
             </div>
