@@ -258,3 +258,222 @@
   .login-panel { background: var(--role-tint); align-items: flex-start; padding-top: 48px; }
   .lg-mobile-brand { display: block; font-size: 40px; margin-bottom: 26px; }
 }
+
+
+/* =========================================
+   SIGN IN / REGISTER — FINAL POLISH
+   ========================================= */
+
+.login-page {
+  min-height: 100vh;
+}
+
+.login-brand {
+  background-size: 160% 160%;
+}
+
+.brand-headline {
+  max-width: 440px;
+  font-size: clamp(30px, 3vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  line-height: 1.2;
+}
+
+.brand-points {
+  gap: 17px;
+}
+
+.brand-points li {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.tick {
+  flex-shrink: 0;
+  width: 27px;
+  height: 27px;
+}
+
+.login-panel {
+  min-height: 100vh;
+}
+
+.login-card {
+  max-width: 430px;
+  padding: 12px 0;
+}
+
+.lg-title {
+  font-size: 29px;
+  font-weight: 850;
+  letter-spacing: -0.7px;
+}
+
+.lg-sub {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.role-seg {
+  border: 1px solid var(--role-line);
+}
+
+.login-card .role-opt {
+  min-height: 45px;
+  font-size: 13px;
+  font-weight: 750;
+  transition: all 0.2s ease;
+}
+
+.login-card .role-opt.on {
+  box-shadow: 0 5px 13px rgba(16, 26, 42, 0.13);
+}
+
+.mode-tabs {
+  margin-bottom: 23px;
+}
+
+.login-card .mode-tab {
+  font-size: 13px;
+  font-weight: 750;
+  transition: all 0.2s ease;
+}
+
+.lg-field {
+  margin-bottom: 17px;
+}
+
+.lg-field label {
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.lg-field input,
+.lg-field select {
+  min-height: 46px;
+  font-size: 13px;
+  transition: all 0.2s ease;
+}
+
+.lg-field input:hover,
+.lg-field select:hover {
+  border-color: color-mix(in srgb, var(--role) 50%, var(--role-line));
+}
+
+.lg-field input:focus,
+.lg-field select:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--role) 15%, transparent);
+}
+
+.pw-wrap input {
+  padding-right: 75px;
+}
+
+.login-card .pw-toggle {
+  font-weight: 750;
+}
+
+.lg-error {
+  line-height: 1.55;
+}
+
+.login-card .lg-submit {
+  min-height: 47px;
+  margin-top: 5px;
+  font-size: 13px;
+  font-weight: 850;
+  transition: all 0.2s ease;
+}
+
+.login-card .lg-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.login-card .lg-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.lg-switch {
+  font-size: 12px;
+}
+
+.login-card .link-btn {
+  font-size: 12px;
+}
+
+/* DARK MODE REFINEMENTS */
+
+:root[data-theme="dark"] .login-brand {
+  background:
+    radial-gradient(circle at 85% 12%, rgba(132, 210, 11, 0.12), transparent 36%),
+    linear-gradient(145deg, #0D0D0C, #202020 65%, #303A22);
+}
+
+:root[data-theme="dark"] .login-card .role-opt.on {
+  background: linear-gradient(135deg, #84D20B, #A6D957);
+  color: #111;
+}
+
+:root[data-theme="dark"] .login-card .mode-tab.on {
+  color: #A6D957;
+  border-bottom-color: #84D20B;
+}
+
+:root[data-theme="dark"] .login-card .lg-submit {
+  background: linear-gradient(135deg, #84D20B, #A6D957);
+  color: #111;
+}
+
+:root[data-theme="dark"] .login-card .link-btn,
+:root[data-theme="dark"] .login-card .pw-toggle {
+  color: #A6D957;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .login-page {
+    min-height: 100vh;
+    grid-template-columns: 1fr;
+  }
+
+  .login-panel {
+    min-height: 100vh;
+    padding: 42px 24px;
+  }
+
+  .login-card {
+    max-width: 470px;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-panel {
+    padding: 30px 18px;
+  }
+
+  .lg-title {
+    font-size: 25px;
+  }
+
+  .lg-mobile-brand {
+    font-size: 36px;
+  }
+
+  .login-card .role-opt {
+    padding: 10px 7px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-page *,
+  .login-page *::before,
+  .login-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
