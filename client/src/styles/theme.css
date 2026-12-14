@@ -9021,3 +9021,653 @@ button {
   }
 }
 
+
+/* =========================================
+   ADMIN HOME — FINAL VISUAL REFINEMENT
+   Corporate Navy & Gold / Graphite & Lime
+   ========================================= */
+
+.admin-dashboard {
+  width: 100%;
+  max-width: 100%;
+  color: var(--text);
+}
+
+/* Page heading */
+
+.admin-dashboard-heading {
+  padding: 4px 0 22px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-dashboard-heading h1 {
+  font-size: clamp(27px, 3vw, 35px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--primary);
+}
+
+.admin-dashboard-heading p {
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.admin-dashboard .admin-eyebrow {
+  color: var(--accent-dark);
+  font-size: 10px;
+  letter-spacing: 0.17em;
+}
+
+.admin-dashboard .admin-refresh {
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-weight: 700;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.admin-dashboard .admin-refresh:hover {
+  background: var(--primary-soft);
+  border-color: var(--accent);
+  color: var(--primary);
+}
+
+/* KPI cards */
+
+.admin-dashboard .admin-kpi-grid {
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.admin-dashboard .admin-kpi-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 174px;
+  padding: 21px;
+  border-radius: 19px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 3px 12px rgba(23, 43, 77, 0.035);
+}
+
+.admin-dashboard .admin-kpi-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--accent);
+  opacity: 0.9;
+}
+
+.admin-dashboard .admin-kpi-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+}
+
+.admin-dashboard .admin-kpi-label {
+  font-size: 11px;
+  letter-spacing: 0.075em;
+  color: var(--text-2);
+}
+
+.admin-dashboard .admin-kpi-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.admin-dashboard .admin-kpi-value {
+  color: var(--primary);
+  font-size: clamp(30px, 3vw, 39px);
+  letter-spacing: -0.04em;
+}
+
+.admin-dashboard .admin-kpi-description {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.admin-dashboard .admin-kpi-more {
+  color: var(--accent-dark);
+  font-size: 11px;
+}
+
+/* Remove the old multicolour icon treatment */
+
+.admin-dashboard .admin-kpi-card.blue .admin-kpi-icon,
+.admin-dashboard .admin-kpi-card.green .admin-kpi-icon,
+.admin-dashboard .admin-kpi-card.orange .admin-kpi-icon,
+.admin-dashboard .admin-kpi-card.purple .admin-kpi-icon {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* Section containers */
+
+.admin-dashboard .admin-section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 19px;
+  padding: 22px;
+  box-shadow: 0 3px 12px rgba(23, 43, 77, 0.025);
+}
+
+.admin-dashboard .admin-section-heading {
+  margin-bottom: 19px;
+}
+
+.admin-dashboard .admin-section-heading h2 {
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.admin-dashboard .admin-section-heading p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* Quick actions */
+
+.admin-dashboard .quick-section {
+  margin-bottom: 22px;
+}
+
+.admin-dashboard .admin-quick-grid {
+  gap: 12px;
+}
+
+.admin-dashboard .admin-quick-card {
+  min-height: 137px;
+  padding: 18px;
+  border-radius: 15px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.admin-dashboard .admin-quick-card:hover {
+  transform: translateY(-3px);
+  background: var(--card);
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+}
+
+.admin-dashboard .admin-quick-card strong {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.admin-dashboard .admin-quick-card small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.admin-dashboard .quick-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* Standardise quick action icon colours */
+
+.admin-dashboard .quick-icon.purple,
+.admin-dashboard .quick-icon.blue,
+.admin-dashboard .quick-icon.green,
+.admin-dashboard .quick-icon.orange {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* Insights */
+
+.admin-dashboard .admin-insights-grid {
+  gap: 15px;
+  margin-bottom: 23px;
+}
+
+.admin-dashboard .insight-panel {
+  min-height: 300px;
+}
+
+.admin-dashboard .insight-icon {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.admin-dashboard .insight-icon.red,
+.admin-dashboard .insight-icon.green,
+.admin-dashboard .insight-icon.orange {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.admin-dashboard .admin-deadline-item,
+.admin-dashboard .admin-recruiter-item,
+.admin-dashboard .admin-department-item {
+  border-radius: 13px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.admin-dashboard .admin-deadline-item,
+.admin-dashboard .admin-recruiter-item {
+  padding: 13px;
+}
+
+.admin-dashboard .admin-recruiter-item:hover {
+  transform: translateX(3px);
+  border-color: var(--accent);
+  background: var(--card);
+}
+
+.admin-dashboard .admin-insight-main strong {
+  color: var(--text);
+}
+
+.admin-dashboard .admin-insight-main span,
+.admin-dashboard .admin-insight-main small {
+  color: var(--muted);
+}
+
+.admin-dashboard .admin-deadline-badge {
+  background: var(--primary-soft);
+  color: var(--success);
+}
+
+.admin-dashboard .admin-deadline-badge.urgent {
+  background: rgba(198, 76, 76, 0.11);
+  color: var(--danger);
+}
+
+.admin-dashboard .recruiter-rank {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.admin-dashboard .recruiter-count {
+  color: var(--success);
+}
+
+.admin-dashboard .admin-progress-track {
+  background: var(--border);
+  height: 7px;
+}
+
+.admin-dashboard .admin-progress-fill {
+  background: linear-gradient(
+    90deg,
+    var(--primary),
+    var(--accent)
+  );
+}
+
+.admin-dashboard .admin-department-item small {
+  color: var(--muted);
+}
+
+/* Placement drive management */
+
+.admin-dashboard .admin-drives-section {
+  margin-top: 5px;
+}
+
+.admin-dashboard .admin-drive-grid {
+  gap: 14px;
+}
+
+.admin-dashboard .admin-drive-card {
+  padding: 19px;
+  border-radius: 17px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.admin-dashboard .admin-drive-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+}
+
+.admin-dashboard .admin-company-avatar {
+  background: linear-gradient(
+    135deg,
+    var(--primary),
+    var(--primary-hover)
+  );
+  color: #fff;
+}
+
+.admin-dashboard .admin-drive-status.open {
+  background: rgba(33, 132, 91, 0.11);
+  color: var(--success);
+}
+
+.admin-dashboard .admin-drive-status.closed {
+  background: var(--card);
+  color: var(--muted);
+}
+
+.admin-dashboard .admin-drive-card h3 {
+  color: var(--text);
+  font-size: 17px;
+}
+
+.admin-dashboard .admin-drive-role {
+  color: var(--text-2);
+}
+
+.admin-dashboard .admin-drive-details {
+  border-color: var(--border);
+}
+
+.admin-dashboard .admin-drive-details span {
+  color: var(--muted);
+}
+
+.admin-dashboard .admin-drive-details strong {
+  color: var(--text);
+}
+
+.admin-dashboard .admin-view-btn,
+.admin-dashboard .admin-delete-btn {
+  min-height: 37px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-dashboard .admin-view-btn {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.admin-dashboard .admin-view-btn:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: #fff;
+}
+
+.admin-dashboard .admin-delete-btn {
+  background: transparent;
+  border-color: rgba(198, 76, 76, 0.3);
+  color: var(--danger);
+}
+
+.admin-dashboard .admin-delete-btn:hover {
+  background: rgba(198, 76, 76, 0.1);
+}
+
+/* Empty states */
+
+.admin-dashboard .admin-empty {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.admin-dashboard .admin-empty-state {
+  padding: 48px 18px;
+}
+
+.admin-dashboard .admin-empty-state h3 {
+  color: var(--text);
+}
+
+.admin-dashboard .admin-empty-state p {
+  color: var(--muted);
+}
+
+/* Detail modal */
+
+.admin-dashboard .admin-detail-modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 21px;
+  box-shadow: 0 25px 80px rgba(16, 26, 42, 0.2);
+}
+
+.admin-dashboard .admin-detail-modal h2 {
+  color: var(--text);
+}
+
+.admin-dashboard .admin-detail-modal p {
+  color: var(--text-2);
+  line-height: 1.6;
+}
+
+.admin-dashboard .admin-detail-number {
+  color: var(--accent-dark);
+}
+
+.admin-dashboard .admin-detail-list > div {
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--text-2);
+}
+
+.admin-dashboard .admin-detail-list strong {
+  color: var(--text);
+}
+
+.admin-dashboard .admin-detail-tags span {
+  background: var(--primary-soft);
+  border-color: var(--border);
+  color: var(--primary);
+}
+
+.admin-dashboard .admin-detail-close {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.admin-dashboard .admin-detail-close:hover {
+  background: var(--primary-soft);
+  border-color: var(--accent);
+}
+
+/* Dashboard loading and error states */
+
+.admin-dashboard .admin-loading,
+.admin-dashboard .admin-error {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 35px;
+}
+
+.admin-dashboard .admin-error p {
+  color: var(--text-2);
+}
+
+.admin-dashboard .admin-error button {
+  background: var(--primary);
+  color: #fff;
+  border-radius: 10px;
+}
+
+/* =========================================
+   DARK MODE — GRAPHITE & LIME
+   ========================================= */
+
+:root[data-theme="dark"] .admin-dashboard .admin-dashboard-heading {
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .admin-dashboard .admin-dashboard-heading h1 {
+  color: var(--text);
+}
+
+:root[data-theme="dark"] .admin-dashboard .admin-eyebrow {
+  color: var(--accent);
+}
+
+:root[data-theme="dark"] .admin-dashboard .admin-kpi-card {
+  background: #202020;
+  border-color: #383838;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+:root[data-theme="dark"] .admin-dashboard .admin-kpi-card::before {
+  background: var(--accent);
+}
+
+:root[data-theme="dark"] .admin-dashboard .admin-kpi-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-theme="dark"] .admin-dashboard .admin-kpi-value {
+  color: var(--accent);
+}
+
+:root[data-theme="dark"] .admin-dashboard .admin-kpi-icon,
+:root[data-theme="dark"] .admin-dashboard .quick-icon,
+:root[data-theme="dark"] .admin-dashboard .insight-icon,
+:root[data-theme="dark"] .admin-dashboard .recruiter-rank {
+  background: #303a22;
+  color: #a6e64a;
+}
+
+:root[data-theme="dark"] .admin-dashboard .admin-section {
+  background: #202020;
+  border-color: #383838;
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] .admin-dashboard .admin-quick-card,
+:root[data-theme="dark"] .admin-dashboard .admin-deadline-item,
+:root[data-theme="dark"] .admin-dashboard .admin-recruiter-item,
+:root[data-theme="dark"] .admin-dashboard .admin-department-item,
+:root[data-theme="dark"] .admin-dashboard .admin-drive-card {
+  background: #262626;
+  border-color: #383838;
+}
+
+:root[data-theme="dark"] .admin-dashboard .admin-quick-card:hover,
+:root[data-theme="dark"] .admin-dashboard .admin-recruiter-item:hover,
+:root[data-theme="dark"] .admin-dashboard .admin-drive-card:hover {
+  border-color: var(--accent);
+  background: #292d24;
+}
+
+:root[data-theme="dark"] .admin-dashboard .admin-kpi-more,
+:root[data-theme="dark"] .admin-dashboard .admin-detail-number {
+  color: var(--accent);
+}
+
+:root[data-theme="dark"] .admin-dashboard .admin-progress-fill {
+  background: linear-gradient(90deg, #6eaf08, #a6e64a);
+}
+
+:root[data-theme="dark"] .admin-dashboard .admin-drive-status.open {
+  background: rgba(132, 210, 11, 0.12);
+  color: #a6e64a;
+}
+
+:root[data-theme="dark"] .admin-dashboard .admin-view-btn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #171717;
+}
+
+:root[data-theme="dark"] .admin-dashboard .admin-view-btn:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: #171717;
+}
+
+:root[data-theme="dark"] .admin-dashboard .admin-delete-btn {
+  background: transparent;
+  border-color: rgba(240, 113, 113, 0.3);
+  color: #f07171;
+}
+
+:root[data-theme="dark"] .admin-dashboard .admin-delete-btn:hover {
+  background: rgba(240, 113, 113, 0.12);
+}
+
+:root[data-theme="dark"] .admin-dashboard .admin-detail-modal {
+  background: #202020;
+  border-color: #414141;
+}
+
+:root[data-theme="dark"] .admin-dashboard .admin-detail-list > div {
+  background: #262626;
+  border-color: #383838;
+}
+
+:root[data-theme="dark"] .admin-dashboard .admin-detail-tags span {
+  background: #303a22;
+  border-color: #414a35;
+  color: #b7ed78;
+}
+
+:root[data-theme="dark"] .admin-dashboard .admin-detail-close {
+  background: #303030;
+  border-color: #444;
+  color: var(--text);
+}
+
+:root[data-theme="dark"] .admin-dashboard .admin-detail-close:hover {
+  background: #303a22;
+  border-color: var(--accent);
+}
+
+/* Responsive refinements */
+
+@media (max-width: 1100px) {
+  .admin-dashboard .admin-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-dashboard .admin-insights-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .admin-dashboard .admin-dashboard-heading {
+    gap: 14px;
+  }
+
+  .admin-dashboard .admin-kpi-grid,
+  .admin-dashboard .admin-quick-grid,
+  .admin-dashboard .admin-insights-grid,
+  .admin-dashboard .admin-drive-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-dashboard .admin-section {
+    padding: 17px;
+  }
+
+  .admin-dashboard .admin-section-heading {
+    gap: 10px;
+  }
+
+  .admin-dashboard .admin-drive-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-dashboard .admin-kpi-card,
+  .admin-dashboard .admin-quick-card,
+  .admin-dashboard .admin-drive-card,
+  .admin-dashboard .admin-recruiter-item {
+    transition: none;
+  }
+}
