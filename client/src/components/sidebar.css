@@ -574,3 +574,230 @@
   background: #263348;
   color: #c0cada;
 }
+
+
+/* =========================================
+   FINAL SIDEBAR THEME OVERRIDES
+   CORPORATE NAVY & GOLD / GRAPHITE & LIME
+   ========================================= */
+
+.app-layout .sidebar {
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: var(--shadow);
+}
+
+.app-layout .sidebar .brand .wm-apply {
+  color: var(--primary);
+}
+
+.app-layout .sidebar .brand .wm-track {
+  background: linear-gradient(
+    90deg,
+    var(--primary),
+    var(--accent-dark)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.app-layout .sidebar .brand .wm-dot {
+  background: var(--accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.app-layout .sidebar .side-top {
+  border-color: var(--border);
+}
+
+.app-layout .sidebar .side-toggle {
+  background: var(--card-soft);
+  color: var(--primary);
+  border-color: var(--border);
+}
+
+.app-layout .sidebar .side-toggle:hover {
+  background: var(--primary-soft);
+}
+
+.app-layout .sidebar .sidebar-context {
+  background: var(--primary-soft);
+  color: var(--text-2);
+}
+
+.app-layout .sidebar .sidebar-context-dot {
+  background: var(--accent-dark);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+.app-layout .sidebar .nav-label {
+  color: var(--muted);
+}
+
+.app-layout .sidebar .nav a.sidebar-link {
+  color: var(--text-2);
+}
+
+.app-layout .sidebar .nav a.sidebar-link:hover {
+  background: var(--card-soft);
+  color: var(--primary);
+}
+
+.app-layout .sidebar .nav a.sidebar-link .nav-icon {
+  background: transparent;
+  color: var(--muted);
+}
+
+.app-layout .sidebar .nav a.sidebar-link.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.app-layout .sidebar .nav a.sidebar-link.active .nav-icon {
+  background: color-mix(in srgb, var(--accent) 17%, var(--surface));
+  color: var(--primary);
+}
+
+.app-layout .sidebar .nav a.sidebar-link.active .sidebar-link-indicator {
+  background: var(--accent);
+}
+
+.app-layout .sidebar .sidebar-divider {
+  background: var(--border);
+}
+
+.app-layout .sidebar .side-user {
+  background: var(--card-soft);
+  border-color: var(--border);
+}
+
+.app-layout .sidebar .side-user .avatar {
+  background: linear-gradient(135deg, var(--primary), var(--accent-dark));
+  color: #fff;
+}
+
+.app-layout .sidebar .side-user-name {
+  color: var(--text);
+}
+
+.app-layout .sidebar .side-user-role,
+.app-layout .sidebar .sidebar-version {
+  color: var(--muted);
+}
+
+.app-layout .sidebar .sidebar-version span:first-child {
+  color: var(--text-2);
+}
+
+.app-layout .sidebar .side-out {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text-2);
+}
+
+.app-layout .sidebar .side-out:hover {
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+  color: var(--danger);
+}
+
+/* DARK MODE — GRAPHITE & LIME */
+
+:root[data-theme="dark"] .app-layout .sidebar {
+  background: #1D1D1D;
+  border-color: #383838;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+}
+
+:root[data-theme="dark"] .app-layout .sidebar .brand .wm-apply {
+  color: #FAFAFA;
+}
+
+:root[data-theme="dark"] .app-layout .sidebar .brand .wm-track {
+  background: linear-gradient(90deg, #84D20B, #E9FFC7);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+:root[data-theme="dark"] .app-layout .sidebar .brand .wm-dot {
+  background: #84D20B;
+  box-shadow: 0 0 10px rgba(132, 210, 11, 0.35);
+}
+
+:root[data-theme="dark"] .app-layout .sidebar .side-top,
+:root[data-theme="dark"] .app-layout .sidebar .sidebar-divider {
+  border-color: #383838;
+  background-color: transparent;
+}
+
+:root[data-theme="dark"] .app-layout .sidebar .side-toggle,
+:root[data-theme="dark"] .app-layout .sidebar .side-out {
+  background: #262626;
+  color: #C4C4C4;
+  border-color: #414141;
+}
+
+:root[data-theme="dark"] .app-layout .sidebar .sidebar-context {
+  background: #303A22;
+  color: #C4C4C4;
+}
+
+:root[data-theme="dark"] .app-layout .sidebar .sidebar-context-dot {
+  background: #84D20B;
+  box-shadow: 0 0 0 3px rgba(132, 210, 11, 0.12);
+}
+
+:root[data-theme="dark"] .app-layout .sidebar .nav a.sidebar-link {
+  color: #C4C4C4;
+}
+
+:root[data-theme="dark"] .app-layout .sidebar .nav a.sidebar-link:hover {
+  background: #262626;
+  color: #FAFAFA;
+}
+
+:root[data-theme="dark"] .app-layout .sidebar .nav a.sidebar-link .nav-icon {
+  color: #A0A0A0;
+}
+
+:root[data-theme="dark"] .app-layout .sidebar .nav a.sidebar-link.active {
+  background: #303A22;
+  color: #A6D957;
+}
+
+:root[data-theme="dark"] .app-layout .sidebar .nav a.sidebar-link.active .nav-icon {
+  background: #394A27;
+  color: #A6D957;
+}
+
+:root[data-theme="dark"] .app-layout .sidebar .nav a.sidebar-link.active .sidebar-link-indicator {
+  background: #84D20B;
+}
+
+:root[data-theme="dark"] .app-layout .sidebar .side-user {
+  background: #202020;
+  border-color: #383838;
+}
+
+:root[data-theme="dark"] .app-layout .sidebar .side-user .avatar {
+  background: linear-gradient(135deg, #303A22, #84D20B);
+  color: #111;
+}
+
+:root[data-theme="dark"] .app-layout .sidebar .side-user-name {
+  color: #FAFAFA;
+}
+
+:root[data-theme="dark"] .app-layout .sidebar .side-user-role,
+:root[data-theme="dark"] .app-layout .sidebar .sidebar-version {
+  color: #929292;
+}
+
+:root[data-theme="dark"] .app-layout .sidebar .sidebar-version span:first-child {
+  color: #C4C4C4;
+}
+
+:root[data-theme="dark"] .app-layout .sidebar .side-out:hover {
+  background: #3A2222;
+  color: #F07171;
+}
