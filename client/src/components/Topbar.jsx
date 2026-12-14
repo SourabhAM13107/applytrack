@@ -1,3 +1,4 @@
+
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { getUser, clearUser } from "../utils/user";
@@ -9,12 +10,14 @@ const TITLES = {
   "/my-applications": "My Applications",
   "/deadlines": "Deadlines",
   "/admin": "Overview",
+  "/admin/students": "Students",
+  "/admin/analytics": "Analytics",
   "/post-drive": "Post Drive",
   "/account": "Settings",
   "/about": "About",
 };
 
-function Topbar({ sidebarOpen, onToggle }) {
+function Topbar() {
   const user = getUser();
   const navigate = useNavigate();
   const location = useLocation();
@@ -23,7 +26,7 @@ function Topbar({ sidebarOpen, onToggle }) {
   const [open, setOpen] = useState(false);
   const [askSignOut, setAskSignOut] = useState(false);
 
-  // Theme state
+  // Persistent theme state
   const [theme, setTheme] = useState(
     () => localStorage.getItem("applytrack-theme") || "light"
   );
@@ -38,7 +41,7 @@ function Topbar({ sidebarOpen, onToggle }) {
     month: "short",
   });
 
-  // Toggle dark / light mode
+  // Dark / Light mode toggle
   function toggleTheme() {
     const nextTheme = theme === "light" ? "dark" : "light";
 
@@ -47,15 +50,21 @@ function Topbar({ sidebarOpen, onToggle }) {
     document.documentElement.setAttribute("data-theme", nextTheme);
   }
 
+  // Close profile dropdown when clicking outside
   useEffect(() => {
-    function onClick(e) {
-      if (boxRef.current && !boxRef.current.contains(e.target)) {
+    function onClick(event) {
+      if (
+        boxRef.current &&
+        !boxRef.current.contains(event.target)
+      ) {
         setOpen(false);
       }
     }
 
-    function onKey(e) {
-      if (e.key === "Escape") setOpen(false);
+    function onKey(event) {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
     }
 
     document.addEventListener("mousedown", onClick);
@@ -77,6 +86,7 @@ function Topbar({ sidebarOpen, onToggle }) {
     navigate("/");
   }
 
+  // Profile dropdown navigation
   const items = [
     {
       icon: "👤",
@@ -100,7 +110,7 @@ function Topbar({ sidebarOpen, onToggle }) {
       ? {
           icon: "📊",
           label: "Overview",
-          hint: "Drives you manage",
+          hint: "Placement dashboard",
           path: "/admin",
         }
       : {
@@ -120,23 +130,26 @@ function Topbar({ sidebarOpen, onToggle }) {
   return (
     <header className="topbar">
 
-      {/* Left side */}
+      {/* Left side: Page title */}
       <div className="topbar-left">
-  <div>
-    <div className="topbar-hello">{title}</div>
-    <div className="topbar-sub">
-      {today} · NIT Warangal placement tracker
-    </div>
-  </div>
-</div>
+        <div>
+          <div className="topbar-hello">{title}</div>
+
+          <div className="topbar-sub">
+            {today} · NIT Warangal placement tracker
+          </div>
+        </div>
+      </div>
 
       {/* Right side actions */}
       <div className="topbar-actions">
 
-        {/* Theme switch */}
+        {/* Sun / Moon theme switch */}
         <button
           type="button"
-          className={`theme-toggle ${theme === "dark" ? "active" : ""}`}
+          className={`theme-toggle ${
+            theme === "dark" ? "active" : ""
+          }`}
           onClick={toggleTheme}
           aria-label="Toggle dark and light mode"
           title={theme === "dark" ? "Light mode" : "Dark mode"}
@@ -148,18 +161,26 @@ function Topbar({ sidebarOpen, onToggle }) {
 
         {/* Profile dropdown */}
         <div className="profile-wrap" ref={boxRef}>
+
           <button
             className="profile profile-btn"
             onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            aria-label="Open profile menu"
           >
             <div className="avatar">
               {user.name.charAt(0).toUpperCase()}
             </div>
 
             <div className="profile-text">
-              <div className="profile-name">{user.name}</div>
+              <div className="profile-name">
+                {user.name}
+              </div>
+
               <div className="profile-mail">
-                {user.department ? `${user.department} · ` : ""}
+                {user.department
+                  ? `${user.department} · `
+                  : ""}
                 {user.role}
               </div>
             </div>
@@ -169,6 +190,7 @@ function Topbar({ sidebarOpen, onToggle }) {
             </span>
           </button>
 
+          {/* Dropdown menu */}
           {open && (
             <div className="menu">
 
@@ -178,8 +200,14 @@ function Topbar({ sidebarOpen, onToggle }) {
                 </div>
 
                 <div>
-                  <div className="menu-name">{user.name}</div>
-                  <div className="menu-mail">{user.email}</div>
+                  <div className="menu-name">
+                    {user.name}
+                  </div>
+
+                  <div className="menu-mail">
+                    {user.email}
+                  </div>
+
                   <span className="tag">
                     {isAdmin ? "Admin" : "Student"}
                   </span>
@@ -187,22 +215,25 @@ function Topbar({ sidebarOpen, onToggle }) {
               </div>
 
               <div className="menu-list">
-                {items.map((it) => (
+                {items.map((item) => (
                   <button
-                    key={it.label}
+                    key={item.label}
                     className="menu-item"
-                    onClick={() => go(it.path)}
+                    onClick={() => go(item.path)}
                   >
-                    <span className="menu-icon">{it.icon}</span>
+                    <span className="menu-icon">
+                      {item.icon}
+                    </span>
 
                     <span>
-                      <strong>{it.label}</strong>
-                      <small>{it.hint}</small>
+                      <strong>{item.label}</strong>
+                      <small>{item.hint}</small>
                     </span>
                   </button>
                 ))}
               </div>
 
+              {/* Sign out */}
               <button
                 className="menu-item menu-out"
                 onClick={() => {
@@ -211,6 +242,7 @@ function Topbar({ sidebarOpen, onToggle }) {
                 }}
               >
                 <span className="menu-icon">🚪</span>
+
                 <span>
                   <strong>Sign out</strong>
                 </span>

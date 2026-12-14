@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { getUser, clearUser } from "../utils/user";
@@ -13,6 +14,7 @@ const STUDENT_LINKS = [
 
 const ADMIN_LINKS = [
   { to: "/admin", icon: "📊", label: "Overview" },
+  { to: "/admin/students", icon: "🎓", label: "Students" },
   { to: "/post-drive", icon: "➕", label: "Post Drive" },
 ];
 
@@ -25,6 +27,7 @@ function Sidebar({ open, onToggle, onNavigate }) {
   const user = getUser();
   const navigate = useNavigate();
   const isAdmin = user.role === "admin";
+
   const [askSignOut, setAskSignOut] = useState(false);
 
   function handleSignOut() {
@@ -33,10 +36,16 @@ function Sidebar({ open, onToggle, onNavigate }) {
   }
 
   function renderLinks(links) {
-    return links.map((l) => (
-      <NavLink key={l.to} to={l.to} onClick={onNavigate} title={open ? undefined : l.label}>
-        <span className="nav-icon">{l.icon}</span>
-        <span className="nav-text">{l.label}</span>
+    return links.map((link) => (
+      <NavLink
+        key={link.to}
+        to={link.to}
+        onClick={onNavigate}
+        title={open ? undefined : link.label}
+        end={link.to === "/admin"}
+      >
+        <span className="nav-icon">{link.icon}</span>
+        <span className="nav-text">{link.label}</span>
       </NavLink>
     ));
   }
@@ -44,42 +53,76 @@ function Sidebar({ open, onToggle, onNavigate }) {
   return (
     <>
       <aside className={open ? "sidebar" : "sidebar mini"}>
+
+        {/* Sidebar header */}
         <div className="side-top">
           <div className="brand wordmark wordmark-small">
             <span className="wm-apply">Apply</span>
             <span className="wm-track">Track</span>
             <span className="wm-dot"></span>
           </div>
+
+          {/* Sidebar arrow toggle */}
           <button
             className="side-toggle"
             onClick={onToggle}
-            title={open ? "Shrink menu (Cmd + B)" : "Expand menu (Cmd + B)"}
+            title={
+              open
+                ? "Shrink menu (Cmd + B)"
+                : "Expand menu (Cmd + B)"
+            }
+            aria-label={open ? "Collapse sidebar" : "Expand sidebar"}
           >
             {open ? "«" : "»"}
           </button>
         </div>
 
-        <div className="nav-label">{isAdmin ? "ADMIN" : "MENU"}</div>
-        <nav className="nav">{renderLinks(isAdmin ? ADMIN_LINKS : STUDENT_LINKS)}</nav>
+        {/* Main navigation */}
+        <div className="nav-label">
+          {isAdmin ? "ADMIN" : "MENU"}
+        </div>
 
+        <nav className="nav">
+          {renderLinks(isAdmin ? ADMIN_LINKS : STUDENT_LINKS)}
+        </nav>
+
+        {/* General navigation */}
         <div className="nav-label">GENERAL</div>
-        <nav className="nav">{renderLinks(GENERAL_LINKS)}</nav>
 
+        <nav className="nav">
+          {renderLinks(GENERAL_LINKS)}
+        </nav>
+
+        {/* User information */}
         <div className="side-user">
-          <div className="avatar">{user.name.charAt(0).toUpperCase()}</div>
+          <div className="avatar">
+            {user.name.charAt(0).toUpperCase()}
+          </div>
+
           <div className="side-user-text">
-            <div className="side-user-name">{user.name}</div>
+            <div className="side-user-name">
+              {user.name}
+            </div>
+
             <div className="side-user-role">
               {user.department ? `${user.department} · ` : ""}
               {user.role}
             </div>
           </div>
-          <button className="side-out" title="Sign out" onClick={() => setAskSignOut(true)}>
+
+          <button
+            className="side-out"
+            title="Sign out"
+            aria-label="Sign out"
+            onClick={() => setAskSignOut(true)}
+          >
             ⎋
           </button>
         </div>
+
       </aside>
 
+      {/* Sign out confirmation */}
       <ConfirmDialog
         open={askSignOut}
         icon="👋"
