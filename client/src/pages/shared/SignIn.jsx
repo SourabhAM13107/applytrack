@@ -1,19 +1,17 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { sendJson } from "../../api/api";
+import { request, sendJson } from "../../api/api";
 import { saveUser } from "../../utils/user";
-import { DEPARTMENTS } from "../../utils/constants";
 
 const FEATURES = {
   student: [
-    "See only the drives open to your department",
+    "See only the drives open to your academic profile",
     "Apply in one click and track every stage",
     "Never miss a deadline again",
   ],
   admin: [
     "Post a drive in under a minute",
-    "Choose exactly which departments can see it",
+    "Choose exactly which students can see it",
     "Placement cell access only",
   ],
 };
@@ -21,12 +19,27 @@ const FEATURES = {
 function SignIn() {
   const [role, setRole] = useState("student");
   const [mode, setMode] = useState("signin");
+
+  // Basic account information
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
-  const [department, setDepartment] = useState("CSE");
+
+  // Academic information
+  const [academicOptions, setAcademicOptions] = useState(null);
+  const [degreeType, setDegreeType] = useState("");
+  const [programmeId, setProgrammeId] = useState("");
+  const [expectedGraduationYear, setExpectedGraduationYear] =
+    useState("");
+
+  const [academicLoading, setAcademicLoading] = useState(false);
+  const [academicError, setAcademicError] = useState("");
+
+  // Admin information
   const [adminCode, setAdminCode] = useState("");
+
+  // Form states
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -40,70 +53,246 @@ function SignIn() {
   const isRegister = mode === "register";
   const isAdmin = role === "admin";
 
+  // =====================================
+  // LOAD ACADEMIC CATALOGUE
+  // =====================================
+
+  useEffect(() => {
+    if (!isRegister || isAdmin) return;
+
+    let cancelled = false;
+
+    async function loadAcademicOptions() {
+      setAcademicLoading(true);
+      setAcademicError("");
+
+      try {
+        const data = await request(
+          "/api/users/academic-options"
+        );
+
+        if (cancelled) return;
+
+        setAcademicOptions(data);
+
+        const firstDegree = data.degreeTypes?.[0]?.value || "";
+
+        const firstProgramme = data.programmes?.find(
+          (programme) => programme.degreeType === firstDegree
+        );
+
+        setDegreeType(firstDegree);
+        setProgrammeId(firstProgramme?.id || "");
+
+      } catch (err) {
+        if (!cancelled) {
+          setAcademicError(
+            err.message || "Unable to load academic programmes."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setAcademicLoading(false);
+        }
+      }
+    }
+
+    loadAcademicOptions();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isRegister, isAdmin]);
+
+  // =====================================
+  // DERIVE SELECTED PROGRAMME
+  // =====================================
+
+  const selectedProgramme =
+    academicOptions?.programmes?.find(
+      (programme) => programme.id === programmeId
+    ) || null;
+
+  const selectedAcademicUnit =
+    academicOptions?.academicUnits?.find(
+      (unit) => unit.code === selectedProgramme?.departmentCode
+    ) || null;
+
+  const availableProgrammes =
+    academicOptions?.programmes?.filter(
+      (programme) => programme.degreeType === degreeType
+    ) || [];
+
+  const currentYear = new Date().getFullYear();
+
+  const graduationYears = Array.from(
+    { length: 11 },
+    (_, index) => currentYear + index
+  );
+
+  // =====================================
+  // THEME
+  // =====================================
+
   function toggleTheme() {
-    const nextTheme = theme === "light" ? "dark" : "light";
+    const nextTheme =
+      theme === "light" ? "dark" : "light";
 
     setTheme(nextTheme);
+
     localStorage.setItem("applytrack-theme", nextTheme);
-    document.documentElement.setAttribute("data-theme", nextTheme);
+
+    document.documentElement.setAttribute(
+      "data-theme",
+      nextTheme
+    );
   }
+
+  // =====================================
+  // SWITCH STUDENT / ADMIN
+  // =====================================
 
   function switchRole(newRole) {
     setRole(newRole);
     setError("");
   }
 
+  // =====================================
+  // SWITCH SIGN IN / REGISTER
+  // =====================================
+
   function switchMode(newMode) {
     setMode(newMode);
     setError("");
   }
 
+  // =====================================
+  // CHANGE DEGREE TYPE
+  // =====================================
+
+  function handleDegreeChange(value) {
+    setDegreeType(value);
+
+    const firstProgramme = academicOptions?.programmes?.find(
+      (programme) => programme.degreeType === value
+    );
+
+    setProgrammeId(firstProgramme?.id || "");
+  }
+
+  // =====================================
+  // HANDLE FORM SUBMISSION
+  // =====================================
+
   async function handleSubmit(event) {
     event.preventDefault();
+
     setError("");
+
+    // Ensure academic information is complete
+    if (
+      isRegister &&
+      !isAdmin &&
+      (!programmeId || !expectedGraduationYear)
+    ) {
+      setError(
+        "Please select your degree, programme and expected graduation year."
+      );
+      return;
+    }
+
     setLoading(true);
 
     const path = isRegister
       ? "/api/users/register"
       : "/api/users/signin";
 
-    const body = { email, password, role };
+    const body = {
+      email,
+      password,
+      role,
+    };
 
-    if (isRegister) body.name = name;
-    if (isRegister && !isAdmin) body.department = department;
-    if (isRegister && isAdmin) body.adminCode = adminCode;
+    if (isRegister) {
+      body.name = name;
+    }
+
+    if (isRegister && !isAdmin) {
+      body.programmeId = programmeId;
+      body.expectedGraduationYear =
+        expectedGraduationYear;
+    }
+
+    if (isRegister && isAdmin) {
+      body.adminCode = adminCode;
+    }
 
     try {
-      const user = await sendJson(path, "POST", body);
+      const user = await sendJson(
+        path,
+        "POST",
+        body
+      );
 
       saveUser(user);
 
-      navigate(user.role === "admin" ? "/admin" : "/dashboard");
+      navigate(
+        user.role === "admin"
+          ? "/admin"
+          : "/dashboard"
+      );
+
     } catch (err) {
       setError(err.message);
-    }
 
-    setLoading(false);
+    } finally {
+      setLoading(false);
+    }
   }
 
+  // =====================================
+  // MAIN UI
+  // =====================================
+
   return (
-    <div className={isAdmin ? "login-page is-admin" : "login-page"}>
+    <div
+      className={
+        isAdmin
+          ? "login-page is-admin"
+          : "login-page"
+      }
+    >
 
-      {/* Dark / Light Mode Toggle */}
-<button
-  type="button"
-  className={`login-theme-toggle ${theme === "dark" ? "active" : ""}`}
-  onClick={toggleTheme}
-  aria-label="Toggle dark and light mode"
-  title={theme === "dark" ? "Light mode" : "Dark mode"}
->
-  <span className="theme-switch-icon sun-icon">☀</span>
-  <span className="theme-switch-icon moon-icon">☾</span>
-  <span className="theme-switch-knob"></span>
-</button>
+      {/* =================================
+          DARK / LIGHT MODE TOGGLE
+          ================================= */}
 
-      {/* Left: Brand Panel */}
+      <button
+        type="button"
+        className={`login-theme-toggle ${
+          theme === "dark" ? "active" : ""
+        }`}
+        onClick={toggleTheme}
+        aria-label="Toggle dark and light mode"
+        title={theme === "dark" ? "Light mode" : "Dark mode"}
+      >
+        <span className="theme-switch-icon sun-icon">
+          ☀
+        </span>
+
+        <span className="theme-switch-icon moon-icon">
+          ☾
+        </span>
+
+        <span className="theme-switch-knob"></span>
+      </button>
+
+      {/* =================================
+          LEFT BRAND PANEL
+          ================================= */}
+
       <div className="login-brand">
+
         <div className="brand-inner">
 
           <h1 className="wordmark">
@@ -136,10 +325,15 @@ function SignIn() {
           </p>
 
         </div>
+
       </div>
 
-      {/* Right: Authentication Form */}
+      {/* =================================
+          RIGHT AUTHENTICATION PANEL
+          ================================= */}
+
       <div className="login-panel">
+
         <div className="login-card">
 
           <h1 className="wordmark lg-mobile-brand">
@@ -149,16 +343,21 @@ function SignIn() {
           </h1>
 
           <h2 className="lg-title">
-            {isRegister ? "Create your account" : "Welcome back"}
+            {isRegister
+              ? "Create your account"
+              : "Welcome back"}
           </h2>
 
           <p className="lg-sub">
             {isRegister
-              ? "It takes less than a minute."
+              ? "Set up your academic profile and get started."
               : "Sign in to continue to ApplyTrack."}
           </p>
 
-          {/* Student / Admin Selector */}
+          {/* =================================
+              STUDENT / ADMIN SELECTOR
+              ================================= */}
+
           <div className="role-seg">
 
             <button
@@ -179,6 +378,7 @@ function SignIn() {
                 <path d="M22 10 12 5 2 10l10 5 10-5z" />
                 <path d="M6 12v5c3 2 9 2 12 0v-5" />
               </svg>
+
               Student
             </button>
 
@@ -200,12 +400,16 @@ function SignIn() {
                 <path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z" />
                 <path d="m9 12 2 2 4-4" />
               </svg>
+
               Admin
             </button>
 
           </div>
 
-          {/* Sign In / Register Tabs */}
+          {/* =================================
+              SIGN IN / REGISTER TABS
+              ================================= */}
+
           <div className="mode-tabs">
 
             <button
@@ -226,12 +430,17 @@ function SignIn() {
 
           </div>
 
-          {/* Authentication Form */}
+          {/* =================================
+              AUTHENTICATION FORM
+              ================================= */}
+
           <form onSubmit={handleSubmit}>
 
-            {/* Full Name */}
+            {/* FULL NAME */}
+
             {isRegister && (
               <div className="lg-field">
+
                 <label>Full name</label>
 
                 <input
@@ -239,12 +448,16 @@ function SignIn() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Your full name"
+                  required
                 />
+
               </div>
             )}
 
-            {/* Email */}
+            {/* EMAIL */}
+
             <div className="lg-field">
+
               <label>College email</label>
 
               <input
@@ -256,14 +469,19 @@ function SignIn() {
                     ? "name@admin.nitw.ac.in"
                     : "rollno@student.nitw.ac.in"
                 }
+                required
               />
+
             </div>
 
-            {/* Password */}
+            {/* PASSWORD */}
+
             <div className="lg-field">
+
               <label>Password</label>
 
               <div className="pw-wrap">
+
                 <input
                   type={showPw ? "text" : "password"}
                   value={password}
@@ -273,6 +491,7 @@ function SignIn() {
                       ? "At least 6 characters"
                       : "Your password"
                   }
+                  required
                 />
 
                 <button
@@ -282,33 +501,178 @@ function SignIn() {
                 >
                   {showPw ? "Hide" : "Show"}
                 </button>
+
               </div>
+
             </div>
 
-            {/* Department Selection */}
-            {isRegister && !isAdmin && (
-              <div className="lg-field">
-                <label>Department</label>
+            {/* =================================
+                STUDENT ACADEMIC PROFILE
+                ================================= */}
 
-                <select
-                  value={department}
-                  onChange={(e) => setDepartment(e.target.value)}
-                >
-                  <option value="CSE">CSE</option>
-                  <option value="ECE">ECE</option>
-                  <option value="EEE">EEE</option>
-                  <option value="MECH">MECH</option>
-                  <option value="CIVIL">CIVIL</option>
-                  <option value="CHEM">CHEM</option>
-                  <option value="MME">MME</option>
-                  <option value="BIOTECH">BIOTECH</option>
-                </select>
-              </div>
+            {isRegister && !isAdmin && (
+
+              <>
+
+                {/* ACADEMIC CATALOGUE LOADING */}
+
+                {academicLoading && (
+                  <p className="lg-sub">
+                    Loading NIT Warangal academic programmes...
+                  </p>
+                )}
+
+                {/* ACADEMIC CATALOGUE ERROR */}
+
+                {academicError && (
+                  <div className="lg-error">
+                    {academicError}
+                  </div>
+                )}
+
+                {academicOptions && !academicLoading && (
+
+                  <>
+
+                    {/* DEGREE TYPE */}
+
+                    <div className="lg-field">
+
+                      <label>Degree</label>
+
+                      <select
+                        value={degreeType}
+                        onChange={(e) =>
+                          handleDegreeChange(e.target.value)
+                        }
+                        required
+                      >
+
+                        <option value="" disabled>
+                          Select your degree
+                        </option>
+
+                        {academicOptions.degreeTypes.map((degree) => (
+                          <option
+                            key={degree.value}
+                            value={degree.value}
+                          >
+                            {degree.value}
+                          </option>
+                        ))}
+
+                      </select>
+
+                    </div>
+
+                    {/* PROGRAMME */}
+
+                    <div className="lg-field">
+
+                      <label>Programme / Specialisation</label>
+
+                      <select
+                        value={programmeId}
+                        onChange={(e) =>
+                          setProgrammeId(e.target.value)
+                        }
+                        required
+                        disabled={availableProgrammes.length === 0}
+                      >
+
+                        <option value="" disabled>
+                          Select your programme
+                        </option>
+
+                        {availableProgrammes.map((programme) => (
+
+                          <option
+                            key={programme.id}
+                            value={programme.id}
+                          >
+                            {programme.programmeName}
+                            {programme.specialisation
+                              ? ` — ${programme.specialisation}`
+                              : ""}
+                          </option>
+
+                        ))}
+
+                      </select>
+
+                    </div>
+
+                    {/* AUTOMATIC DEPARTMENT */}
+
+                    {selectedProgramme && (
+
+                      <div className="lg-field">
+
+                        <label>Academic department</label>
+
+                        <input
+                          type="text"
+                          value={
+                            selectedAcademicUnit
+                              ? `${selectedAcademicUnit.code} — ${selectedAcademicUnit.name}`
+                              : selectedProgramme.departmentCode
+                          }
+                          readOnly
+                        />
+
+                      </div>
+
+                    )}
+
+                    {/* GRADUATION YEAR */}
+
+                    <div className="lg-field">
+
+                      <label>Expected graduation year</label>
+
+                      <select
+                        value={expectedGraduationYear}
+                        onChange={(e) =>
+                          setExpectedGraduationYear(e.target.value)
+                        }
+                        required
+                      >
+
+                        <option value="" disabled>
+                          Select graduation year
+                        </option>
+
+                        {graduationYears.map((year) => (
+
+                          <option
+                            key={year}
+                            value={year}
+                          >
+                            {year}
+                          </option>
+
+                        ))}
+
+                      </select>
+
+                    </div>
+
+                  </>
+
+                )}
+
+              </>
+
             )}
 
-            {/* Admin Code */}
+            {/* =================================
+                ADMIN CODE
+                ================================= */}
+
             {isRegister && isAdmin && (
+
               <div className="lg-field">
+
                 <label>Admin code</label>
 
                 <input
@@ -316,23 +680,44 @@ function SignIn() {
                   value={adminCode}
                   onChange={(e) => setAdminCode(e.target.value)}
                   placeholder="Given by the placement cell"
+                  required
                 />
+
               </div>
+
             )}
 
-            {/* Error Message */}
+            {/* =================================
+                ERROR MESSAGE
+                ================================= */}
+
             {error && (
               <div className="lg-error">
                 {error}
               </div>
             )}
 
-            {/* Submit Button */}
+            {/* =================================
+                SUBMIT BUTTON
+                ================================= */}
+
             <button
               type="submit"
               className="lg-submit"
-              disabled={loading}
+              disabled={
+                loading ||
+                (
+                  isRegister &&
+                  !isAdmin &&
+                  (
+                    academicLoading ||
+                    !academicOptions ||
+                    Boolean(academicError)
+                  )
+                )
+              }
             >
+
               {loading
                 ? "Please wait..."
                 : isRegister
@@ -342,12 +727,17 @@ function SignIn() {
                 : isAdmin
                 ? "Sign in as admin"
                 : "Sign in"}
+
             </button>
 
           </form>
 
-          {/* Switch Between Sign In and Register */}
+          {/* =================================
+              SWITCH BETWEEN SIGN IN / REGISTER
+              ================================= */}
+
           <p className="lg-switch">
+
             {isRegister
               ? "Already have an account?"
               : "New here?"}{" "}
@@ -359,11 +749,15 @@ function SignIn() {
                 switchMode(isRegister ? "signin" : "register")
               }
             >
-              {isRegister ? "Sign in" : "Create an account"}
+              {isRegister
+                ? "Sign in"
+                : "Create an account"}
             </button>
+
           </p>
 
         </div>
+
       </div>
 
     </div>

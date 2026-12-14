@@ -1,11 +1,21 @@
-
 const express = require("express");
 const Application = require("../models/Application");
 const Drive = require("../models/Drive");
 const User = require("../models/User");
 const requireAdmin = require("../middleware/checkAdmin");
 
+const {
+  ACADEMIC_UNITS,
+  DEGREE_TYPES,
+  ACADEMIC_PROGRAMMES,
+  getProgrammeById,
+} = require("../config/academicPrograms");
+
 const router = express.Router();
+
+// =============================================
+// CONSTANTS
+// =============================================
 
 const STATUSES = [
   "Applied",
@@ -14,30 +24,93 @@ const STATUSES = [
   "Rejected",
 ];
 
-const DEPARTMENTS = [
-  "CSE",
-  "ECE",
-  "EEE",
-  "MECH",
-  "CIVIL",
-  "CHEM",
-  "MME",
-  "BIOTECH",
-];
+const DEPARTMENTS = ACADEMIC_UNITS.map(
+  (unit) => unit.code
+);
 
-/* =========================================
-   STUDENT: APPLY TO A DRIVE
-   ========================================= */
+// =============================================
+// ACADEMIC ELIGIBILITY VALIDATION
+// =============================================
 
+function getEligibilityError(drive, user) {
+  const eligibleDepartments =
+    drive.eligibleDepartments || [];
+
+  const eligibleDegreeTypes =
+    drive.eligibleDegreeTypes || [];
+
+  const eligibleProgrammeIds =
+    drive.eligibleProgrammeIds || [];
+
+  const eligibleGraduationYears =
+    drive.eligibleGraduationYears || [];
+
+  // Department eligibility
+  if (
+    !eligibleDepartments.includes("ALL") &&
+    !eligibleDepartments.includes(user.department)
+  ) {
+    return "Your department is not eligible for this drive.";
+  }
+
+  const programme = getProgrammeById(
+    user.programmeId
+  );
+
+  // Degree eligibility
+  if (
+    eligibleDegreeTypes.length > 0 &&
+    (
+      !programme ||
+      !eligibleDegreeTypes.includes(programme.degreeType)
+    )
+  ) {
+    return "Your degree is not eligible for this drive.";
+  }
+
+  // Programme eligibility
+  if (
+    eligibleProgrammeIds.length > 0 &&
+    (
+      !user.programmeId ||
+      !eligibleProgrammeIds.includes(user.programmeId)
+    )
+  ) {
+    return "Your academic programme is not eligible for this drive.";
+  }
+
+  // Graduation year eligibility
+  if (
+    eligibleGraduationYears.length > 0 &&
+    (
+      !user.expectedGraduationYear ||
+      !eligibleGraduationYears.includes(
+        Number(user.expectedGraduationYear)
+      )
+    )
+  ) {
+    return "Your graduation batch is not eligible for this drive.";
+  }
+
+  return null;
+}
+
+// =============================================
+// STUDENT: APPLY TO A DRIVE
 // POST /api/applications
-// Body: { userId, driveId }
+// =============================================
 
 router.post("/", async (req, res) => {
   try {
     const { userId, driveId } = req.body;
 
+    if (!userId || !driveId) {
+      return res.status(400).json({
+        message: "User ID and drive ID are required",
+      });
+    }
+
     const user = await User.findById(userId);
-    const drive = await Drive.findById(driveId);
 
     if (!user) {
       return res.status(404).json({
@@ -51,20 +124,23 @@ router.post("/", async (req, res) => {
       });
     }
 
+    const drive = await Drive.findById(driveId);
+
     if (!drive) {
       return res.status(404).json({
         message: "Drive not found",
       });
     }
 
-    // Department eligibility
-    const allowed =
-      drive.eligibleDepartments.includes("ALL") ||
-      drive.eligibleDepartments.includes(user.department);
+    // Academic eligibility
+    const eligibilityError = getEligibilityError(
+      drive,
+      user
+    );
 
-    if (!allowed) {
+    if (eligibilityError) {
       return res.status(403).json({
-        message: "Your department is not eligible for this drive",
+        message: eligibilityError,
       });
     }
 
@@ -93,6 +169,7 @@ router.post("/", async (req, res) => {
     });
 
     res.status(201).json(application);
+
   } catch (error) {
     res.status(400).json({
       message: error.message,
@@ -100,16 +177,16 @@ router.post("/", async (req, res) => {
   }
 });
 
-
-/* =========================================
-   STUDENT: GET OWN APPLICATIONS
-   ========================================= */
-
+// =============================================
+// STUDENT: GET OWN APPLICATIONS
 // GET /api/applications?userId=...
+// =============================================
 
 router.get("/", async (req, res) => {
   try {
-    const user = await User.findById(req.query.userId);
+    const user = await User.findById(
+      req.query.userId
+    );
 
     if (!user || user.role !== "student") {
       return res.status(404).json({
@@ -124,6 +201,7 @@ router.get("/", async (req, res) => {
       .sort({ appliedDate: -1 });
 
     res.json(applications);
+
   } catch (error) {
     res.status(400).json({
       message: error.message,
@@ -131,30 +209,31 @@ router.get("/", async (req, res) => {
   }
 });
 
-
-/* =========================================
-   STUDENT: UPDATE PERSONAL NOTES
-   ========================================= */
-
+// =============================================
+// STUDENT: UPDATE PERSONAL NOTES
 // PUT /api/applications/:id
-// Body: { userId, notes, status? }
-//
-// Students can update their own notes.
-// Only admins can change official application status.
+// =============================================
 
 router.put("/:id", async (req, res) => {
   try {
-    const { userId, status, notes } = req.body;
+    const {
+      userId,
+      status,
+      notes,
+    } = req.body;
 
     const user = await User.findById(userId);
 
     if (!user || user.role !== "student") {
       return res.status(403).json({
-        message: "Only the application owner can update personal notes",
+        message:
+          "Only the application owner can update personal notes",
       });
     }
 
-    const application = await Application.findById(req.params.id);
+    const application = await Application.findById(
+      req.params.id
+    );
 
     if (!application) {
       return res.status(404).json({
@@ -162,17 +241,24 @@ router.put("/:id", async (req, res) => {
       });
     }
 
-    if (application.user.toString() !== user._id.toString()) {
+    if (
+      application.user.toString() !==
+      user._id.toString()
+    ) {
       return res.status(403).json({
-        message: "You can only edit your own applications",
+        message:
+          "You can only edit your own applications",
       });
     }
 
-    // Allow an unchanged status for backward compatibility,
-    // but do not allow students to change the official status.
-    if (status !== undefined && status !== application.status) {
+    // Students cannot change official application status
+    if (
+      status !== undefined &&
+      status !== application.status
+    ) {
       return res.status(403).json({
-        message: "Only the placement admin can change application status",
+        message:
+          "Only the placement admin can change application status",
       });
     }
 
@@ -189,6 +275,7 @@ router.put("/:id", async (req, res) => {
     await application.save();
 
     res.json(application);
+
   } catch (error) {
     res.status(400).json({
       message: error.message,
@@ -196,16 +283,16 @@ router.put("/:id", async (req, res) => {
   }
 });
 
-
-/* =========================================
-   STUDENT: APPLICATION STATISTICS
-   ========================================= */
-
+// =============================================
+// STUDENT: APPLICATION STATISTICS
 // GET /api/applications/stats?userId=...
+// =============================================
 
 router.get("/stats", async (req, res) => {
   try {
-    const user = await User.findById(req.query.userId);
+    const user = await User.findById(
+      req.query.userId
+    );
 
     if (!user || user.role !== "student") {
       return res.status(404).json({
@@ -220,19 +307,25 @@ router.get("/stats", async (req, res) => {
       offer,
       rejected,
     ] = await Promise.all([
-      Application.countDocuments({ user: user._id }),
+      Application.countDocuments({
+        user: user._id,
+      }),
+
       Application.countDocuments({
         user: user._id,
         status: "Applied",
       }),
+
       Application.countDocuments({
         user: user._id,
         status: "Interview",
       }),
+
       Application.countDocuments({
         user: user._id,
         status: "Offer",
       }),
+
       Application.countDocuments({
         user: user._id,
         status: "Rejected",
@@ -246,6 +339,7 @@ router.get("/stats", async (req, res) => {
       offer,
       rejected,
     });
+
   } catch (error) {
     res.status(400).json({
       message: error.message,
@@ -253,19 +347,10 @@ router.get("/stats", async (req, res) => {
   }
 });
 
-
-/* =========================================
-   ADMIN: CENTRALIZED APPLICATION MANAGEMENT
-   ========================================= */
-
+// =============================================
+// ADMIN: CENTRALIZED APPLICATION MANAGEMENT
 // GET /api/applications/admin/all
-//
-// Query:
-// userId
-// search
-// department
-// status
-// page
+// =============================================
 
 router.get("/admin/all", async (req, res) => {
   try {
@@ -296,7 +381,7 @@ router.get("/admin/all", async (req, res) => {
 
     const limit = 20;
 
-    // Validate filters
+    // Validate department
     if (
       department !== "ALL" &&
       !DEPARTMENTS.includes(department)
@@ -306,6 +391,7 @@ router.get("/admin/all", async (req, res) => {
       });
     }
 
+    // Validate status
     if (
       status !== "ALL" &&
       !STATUSES.includes(status)
@@ -319,10 +405,11 @@ router.get("/admin/all", async (req, res) => {
 
     // Department filter
     if (department !== "ALL") {
-      const departmentStudentIds = await User.find({
-        role: "student",
-        department,
-      }).distinct("_id");
+      const departmentStudentIds =
+        await User.find({
+          role: "student",
+          department,
+        }).distinct("_id");
 
       if (departmentStudentIds.length === 0) {
         return res.json({
@@ -348,52 +435,53 @@ router.get("/admin/all", async (req, res) => {
       });
     }
 
-    // Search by student name, email, company or role
+    // Search students and drives
     if (search) {
       const safeSearch = search.replace(
         /[.*+?^${}()|[\]\\]/g,
         "\\$&"
       );
 
-      const [matchingStudents, matchingDrives] =
-        await Promise.all([
-          User.find({
-            role: "student",
-            $or: [
-              {
-                name: {
-                  $regex: safeSearch,
-                  $options: "i",
-                },
+      const [
+        matchingStudents,
+        matchingDrives,
+      ] = await Promise.all([
+        User.find({
+          role: "student",
+          $or: [
+            {
+              name: {
+                $regex: safeSearch,
+                $options: "i",
               },
-              {
-                email: {
-                  $regex: safeSearch,
-                  $options: "i",
-                },
+            },
+            {
+              email: {
+                $regex: safeSearch,
+                $options: "i",
               },
-            ],
-          }).distinct("_id"),
+            },
+          ],
+        }).distinct("_id"),
 
-          Drive.find({
-            $or: [
-              {
-                companyName: {
-                  $regex: safeSearch,
-                  $options: "i",
-                },
+        Drive.find({
+          $or: [
+            {
+              companyName: {
+                $regex: safeSearch,
+                $options: "i",
               },
-              {
-                role: {
-                  $regex: safeSearch,
-                  $options: "i",
-                },
+            },
+            {
+              role: {
+                $regex: safeSearch,
+                $options: "i",
               },
-            ],
-          }).distinct("_id"),
-        ]);
+            },
+          ],
+        }).distinct("_id"),
+      ]);
 
-      // If nothing matches, return an empty result
       if (
         matchingStudents.length === 0 &&
         matchingDrives.length === 0
@@ -430,14 +518,15 @@ router.get("/admin/all", async (req, res) => {
       });
     }
 
-    // Base filter is used for summary counts.
-    // The selected status filter is intentionally excluded.
+    // Base filter for summary counts
     const baseFilter = conditions.length
       ? { $and: conditions }
       : {};
 
-    // Full filter is used for the actual table.
-    const applicationFilter = { ...baseFilter };
+    // Filter including selected status
+    const applicationFilter = {
+      ...baseFilter,
+    };
 
     if (status !== "ALL") {
       applicationFilter.$and = [
@@ -446,17 +535,21 @@ router.get("/admin/all", async (req, res) => {
       ];
     }
 
+    // Fetch application data
     const [
       total,
       applications,
       statusRows,
     ] = await Promise.all([
-      Application.countDocuments(applicationFilter),
+      Application.countDocuments(
+        applicationFilter
+      ),
 
       Application.find(applicationFilter)
         .populate({
           path: "user",
-          select: "name email department",
+          select:
+            "name email department programmeId expectedGraduationYear",
         })
         .populate({
           path: "drive",
@@ -469,17 +562,21 @@ router.get("/admin/all", async (req, res) => {
         .lean(),
 
       Application.aggregate([
-        { $match: baseFilter },
+        {
+          $match: baseFilter,
+        },
         {
           $group: {
             _id: "$status",
-            count: { $sum: 1 },
+            count: {
+              $sum: 1,
+            },
           },
         },
       ]),
     ]);
 
-    // Prepare summary counts
+    // Status counts
     const statusCounts = {
       Applied: 0,
       Interview: 0,
@@ -498,7 +595,9 @@ router.get("/admin/all", async (req, res) => {
       }
     });
 
-    const totalMatching = Object.values(statusCounts).reduce(
+    const totalMatching = Object.values(
+      statusCounts
+    ).reduce(
       (sum, count) => sum + count,
       0
     );
@@ -512,6 +611,7 @@ router.get("/admin/all", async (req, res) => {
       statusCounts,
       totalMatching,
     });
+
   } catch (error) {
     res.status(400).json({
       message: error.message,
@@ -519,12 +619,17 @@ router.get("/admin/all", async (req, res) => {
   }
 });
 
-
-/* =========================================
-   ADMIN: GET REGISTERED STUDENTS
-   ========================================= */
-
+// =============================================
+// ADMIN: GET REGISTERED STUDENTS
 // GET /api/applications/admin/students
+//
+// Filters:
+// - Search
+// - Department
+// - Degree
+// - Programme
+// - Graduation year
+// =============================================
 
 router.get("/admin/students", async (req, res) => {
   try {
@@ -544,27 +649,108 @@ router.get("/admin/students", async (req, res) => {
       req.query.department || "ALL"
     );
 
+    const degreeType = String(
+      req.query.degreeType || "ALL"
+    );
+
+    const programmeId = String(
+      req.query.programmeId || "ALL"
+    );
+
+    const graduationYear = String(
+      req.query.graduationYear || "ALL"
+    );
+
     const page = Math.max(
       1,
       Number.parseInt(req.query.page, 10) || 1
     );
 
-    const limit = 15;
+    // 10 students per page
+    const limit = 10;
 
     const studentFilter = {
       role: "student",
     };
 
+    // Department filter
     if (department !== "ALL") {
       if (!DEPARTMENTS.includes(department)) {
         return res.status(400).json({
-          message: "Invalid department",
+          message: "Invalid department filter",
         });
       }
 
       studentFilter.department = department;
     }
 
+    // Degree filter
+    if (
+      degreeType !== "ALL" &&
+      !DEGREE_TYPES.some(
+        (degree) => degree.value === degreeType
+      )
+    ) {
+      return res.status(400).json({
+        message: "Invalid degree filter",
+      });
+    }
+
+    // Programme filter
+    if (programmeId !== "ALL") {
+      const selectedProgramme =
+        getProgrammeById(programmeId);
+
+      if (!selectedProgramme) {
+        return res.status(400).json({
+          message: "Invalid academic programme filter",
+        });
+      }
+
+      if (
+        degreeType !== "ALL" &&
+        selectedProgramme.degreeType !== degreeType
+      ) {
+        return res.status(400).json({
+          message: "Programme does not match selected degree",
+        });
+      }
+
+      studentFilter.programmeId = programmeId;
+
+    } else if (degreeType !== "ALL") {
+
+      const matchingProgrammeIds =
+        ACADEMIC_PROGRAMMES
+          .filter(
+            (programme) =>
+              programme.degreeType === degreeType
+          )
+          .map((programme) => programme.id);
+
+      studentFilter.programmeId = {
+        $in: matchingProgrammeIds,
+      };
+    }
+
+    // Graduation year filter
+    if (graduationYear !== "ALL") {
+      const year = Number(graduationYear);
+
+      if (
+        !Number.isInteger(year) ||
+        year < 2000 ||
+        year > 2100
+      ) {
+        return res.status(400).json({
+          message: "Invalid graduation year filter",
+        });
+      }
+
+      studentFilter.expectedGraduationYear = year;
+    }
+
+    // Search by student name or email
     if (search) {
       const safeSearch = search.replace(
         /[.*+?^${}()|[\]\\]/g,
@@ -587,11 +773,17 @@ router.get("/admin/students", async (req, res) => {
       ];
     }
 
-    const [total, students] = await Promise.all([
+    // Fetch students
+    const [
+      total,
+      students,
+    ] = await Promise.all([
       User.countDocuments(studentFilter),
 
       User.find(studentFilter)
-        .select("name email department createdAt")
+        .select(
+          "name email department programmeId expectedGraduationYear createdAt"
+        )
         .sort({ name: 1 })
         .skip((page - 1) * limit)
         .limit(limit)
@@ -602,6 +794,7 @@ router.get("/admin/students", async (req, res) => {
       (student) => student._id
     );
 
+    // Application statistics
     const applicationCounts = studentIds.length
       ? await Application.aggregate([
           {
@@ -646,8 +839,10 @@ router.get("/admin/students", async (req, res) => {
       counts.totalApplications += row.count;
     });
 
+    // Combine student data and statistics
     const result = students.map((student) => ({
       ...student,
+
       applicationStats:
         countsMap.get(String(student._id)) || {
           totalApplications: 0,
@@ -665,6 +860,7 @@ router.get("/admin/students", async (req, res) => {
       limit,
       pages: Math.ceil(total / limit),
     });
+
   } catch (error) {
     res.status(400).json({
       message: error.message,
@@ -672,12 +868,9 @@ router.get("/admin/students", async (req, res) => {
   }
 });
 
-
-/* =========================================
-   ADMIN: GET STUDENT APPLICATION HISTORY
-   ========================================= */
-
-// GET /api/applications/admin/students/:studentId/applications
+// =============================================
+// ADMIN: GET STUDENT APPLICATION HISTORY
+// =============================================
 
 router.get(
   "/admin/students/:studentId/applications",
@@ -694,7 +887,9 @@ router.get(
       const student = await User.findOne({
         _id: req.params.studentId,
         role: "student",
-      }).select("name email department createdAt");
+      }).select(
+        "name email department programmeId expectedGraduationYear createdAt"
+      );
 
       if (!student) {
         return res.status(404).json({
@@ -717,6 +912,7 @@ router.get(
         student,
         applications,
       });
+
     } catch (error) {
       res.status(400).json({
         message: error.message,
@@ -725,13 +921,10 @@ router.get(
   }
 );
 
-
-/* =========================================
-   ADMIN: UPDATE APPLICATION STATUS
-   ========================================= */
-
+// =============================================
+// ADMIN: UPDATE APPLICATION STATUS
 // PUT /api/applications/admin/:applicationId/status
-// Body: { userId, status }
+// =============================================
 
 router.put(
   "/admin/:applicationId/status",
@@ -764,15 +957,19 @@ router.put(
       }
 
       application.status = status;
+
       await application.save();
 
       res.json({
-        message: "Application status updated successfully",
+        message:
+          "Application status updated successfully",
+
         application: {
           _id: application._id,
           status: application.status,
         },
       });
+
     } catch (error) {
       res.status(400).json({
         message: error.message,
@@ -780,6 +977,5 @@ router.put(
     }
   }
 );
-
 
 module.exports = router;

@@ -1,10 +1,8 @@
-
 import { useEffect, useState } from "react";
 import { request } from "../../api/api";
 import { getUser } from "../../utils/user";
 
-const DEPARTMENTS = [
-  "ALL",
+const FALLBACK_DEPARTMENTS = [
   "CSE",
   "ECE",
   "EEE",
@@ -22,6 +20,13 @@ const STATUSES = [
   "Rejected",
 ];
 
+const CURRENT_YEAR = new Date().getFullYear();
+
+const GRADUATION_YEARS = Array.from(
+  { length: 16 },
+  (_, index) => CURRENT_YEAR - 5 + index
+);
+
 function formatDate(date) {
   if (!date) return "—";
 
@@ -32,34 +37,163 @@ function formatDate(date) {
   });
 }
 
+function getProgrammeName(programme) {
+  if (!programme) return "Profile incomplete";
+
+  return (
+    programme.name ||
+    programme.programmeName ||
+    programme.title ||
+    programme.label ||
+    (typeof programme.programme === "string"
+      ? programme.programme
+      : programme.programme?.name) ||
+    programme.id ||
+    "Unknown programme"
+  );
+}
+
+function getDegreeName(degreeTypes, degreeValue) {
+  if (!degreeValue) return "—";
+
+  const degree = degreeTypes?.find(
+    (item) => item.value === degreeValue
+  );
+
+  return (
+    degree?.label ||
+    degree?.name ||
+    degreeValue
+  );
+}
+
 function AdminStudents() {
   const user = getUser();
 
-  // Student listing
+  // =====================================
+  // ACADEMIC CATALOGUE
+  // =====================================
+
+  const [academicOptions, setAcademicOptions] = useState({
+    academicUnits: [],
+    degreeTypes: [],
+    programmes: [],
+  });
+
+  const [catalogueError, setCatalogueError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadAcademicOptions() {
+      try {
+        const result = await request(
+          "/api/users/academic-options"
+        );
+
+        if (!cancelled) {
+          setAcademicOptions({
+            academicUnits: result.academicUnits || [],
+            degreeTypes: result.degreeTypes || [],
+            programmes: result.programmes || [],
+          });
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setCatalogueError(err.message);
+        }
+      }
+    }
+
+    loadAcademicOptions();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const departments =
+    academicOptions.academicUnits.length > 0
+      ? academicOptions.academicUnits
+      : FALLBACK_DEPARTMENTS.map((code) => ({
+          code,
+          name: code,
+        }));
+
+  // =====================================
+  // STUDENT LISTING
+  // =====================================
+
   const [students, setStudents] = useState([]);
+
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
+
   const [department, setDepartment] = useState("ALL");
+  const [degreeType, setDegreeType] = useState("ALL");
+  const [programmeId, setProgrammeId] = useState("ALL");
+  const [graduationYear, setGraduationYear] = useState("ALL");
 
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [pages, setPages] = useState(1);
 
-  // Loading and errors
+  // =====================================
+  // LOADING AND ERRORS
+  // =====================================
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refresh, setRefresh] = useState(0);
 
-  // Selected student
+  // =====================================
+  // SELECTED STUDENT
+  // =====================================
+
   const [selectedId, setSelectedId] = useState(null);
   const [detailData, setDetailData] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState("");
 
-  // Application status editor
+  // =====================================
+  // APPLICATION STATUS EDITOR
+  // =====================================
+
   const [pendingStatuses, setPendingStatuses] = useState({});
   const [savingId, setSavingId] = useState(null);
   const [detailMessage, setDetailMessage] = useState("");
+
+  // =====================================
+  // FILTERED PROGRAMMES
+  // =====================================
+
+  const filteredProgrammes =
+    degreeType === "ALL"
+      ? academicOptions.programmes
+      : academicOptions.programmes.filter(
+          (programme) =>
+            programme.degreeType === degreeType
+        );
+
+  // =====================================
+  // ACADEMIC DISPLAY HELPERS
+  // =====================================
+
+  function findProgramme(id) {
+    if (!id) return null;
+
+    return academicOptions.programmes.find(
+      (programme) => programme.id === id
+    );
+  }
+
+  function getProgrammeDepartment(code) {
+    const unit = departments.find(
+      (item) => item.code === code
+    );
+
+    return unit?.name || code || "—";
+  }
 
   // =====================================
   // LOAD STUDENTS
@@ -77,6 +211,9 @@ function AdminStudents() {
           userId: user._id,
           search,
           department,
+          degreeType,
+          programmeId,
+          graduationYear,
           page: String(page),
         });
 
@@ -86,9 +223,17 @@ function AdminStudents() {
 
         if (cancelled) return;
 
-        setStudents(result.students);
-        setTotal(result.total);
+        setStudents(result.students || []);
+        setTotal(result.total || 0);
         setPages(Math.max(1, result.pages || 1));
+
+        // Handle a page that no longer exists after filtering
+        if (
+          result.pages > 0 &&
+          page > result.pages
+        ) {
+          setPage(result.pages);
+        }
       } catch (err) {
         if (!cancelled) {
           setError(err.message);
@@ -105,7 +250,16 @@ function AdminStudents() {
     return () => {
       cancelled = true;
     };
-  }, [user._id, search, department, page, refresh]);
+  }, [
+    user._id,
+    search,
+    department,
+    degreeType,
+    programmeId,
+    graduationYear,
+    page,
+    refresh,
+  ]);
 
   // =====================================
   // LOAD SELECTED STUDENT APPLICATIONS
@@ -168,7 +322,8 @@ function AdminStudents() {
 
   async function saveStatus(application) {
     const nextStatus =
-      pendingStatuses[application._id] ?? application.status;
+      pendingStatuses[application._id] ??
+      application.status;
 
     if (nextStatus === application.status) return;
 
@@ -188,14 +343,13 @@ function AdminStudents() {
         }
       );
 
-      // Clear the pending selection for this application
       setPendingStatuses((previous) => {
         const updated = { ...previous };
         delete updated[application._id];
         return updated;
       });
 
-      // Refresh selected student's application history
+      // Refresh selected student's history
       const result = await request(
         `/api/applications/admin/students/${encodeURIComponent(
           selectedId
@@ -204,7 +358,7 @@ function AdminStudents() {
 
       setDetailData(result);
 
-      // Refresh student application counts in the main table
+      // Refresh counts in the main student table
       setRefresh((value) => value + 1);
 
       setDetailMessage(
@@ -242,7 +396,10 @@ function AdminStudents() {
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener(
+        "keydown",
+        handleKeyDown
+      );
     };
   }, [selectedId]);
 
@@ -254,6 +411,9 @@ function AdminStudents() {
     setSearchInput("");
     setSearch("");
     setDepartment("ALL");
+    setDegreeType("ALL");
+    setProgrammeId("ALL");
+    setGraduationYear("ALL");
     setPage(1);
   }
 
@@ -274,7 +434,8 @@ function AdminStudents() {
           <h1>Students</h1>
 
           <p>
-            Search student records and manage their placement progress.
+            Search student records and manage their academic
+            profiles and placement progress.
           </p>
         </div>
 
@@ -301,15 +462,22 @@ function AdminStudents() {
         </div>
 
         <div className="students-summary-card">
-          <span>Department filter</span>
+          <span>Active academic filters</span>
           <strong>
-            {department === "ALL" ? "All" : department}
+            {
+              [
+                department !== "ALL",
+                degreeType !== "ALL",
+                programmeId !== "ALL",
+                graduationYear !== "ALL",
+              ].filter(Boolean).length
+            }
           </strong>
         </div>
 
       </div>
 
-      {/* Search and department filter */}
+      {/* Search */}
       <section className="students-toolbar">
 
         <form
@@ -332,26 +500,156 @@ function AdminStudents() {
           </button>
         </form>
 
-        <div className="students-filter">
-          <label htmlFor="student-department">
-            Department
-          </label>
+      </section>
 
-          <select
-            id="student-department"
-            value={department}
-            onChange={(event) => {
-              setDepartment(event.target.value);
-              setPage(1);
-            }}
+      {/* Academic filters */}
+      <section className="students-academic-filters">
+
+        <div className="students-filters-heading">
+          <div>
+            <h3>Academic Filters</h3>
+
+            <p>
+              Narrow down students by their academic profile.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={clearFilters}
           >
-            {DEPARTMENTS.map((item) => (
-              <option key={item} value={item}>
-                {item === "ALL" ? "All departments" : item}
-              </option>
-            ))}
-          </select>
+            Clear all filters
+          </button>
         </div>
+
+        <div className="students-filter-grid">
+
+          {/* Department */}
+          <div className="students-filter">
+            <label htmlFor="student-department">
+              Department
+            </label>
+
+            <select
+              id="student-department"
+              value={department}
+              onChange={(event) => {
+                setDepartment(event.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="ALL">
+                All departments
+              </option>
+
+              {departments.map((item) => (
+                <option
+                  key={item.code}
+                  value={item.code}
+                >
+                  {item.name || item.code}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Degree */}
+          <div className="students-filter">
+            <label htmlFor="student-degree">
+              Degree
+            </label>
+
+            <select
+              id="student-degree"
+              value={degreeType}
+              onChange={(event) => {
+                setDegreeType(event.target.value);
+                setProgrammeId("ALL");
+                setPage(1);
+              }}
+            >
+              <option value="ALL">
+                All degrees
+              </option>
+
+              {academicOptions.degreeTypes.map((degree) => (
+                <option
+                  key={degree.value}
+                  value={degree.value}
+                >
+                  {degree.label || degree.name || degree.value}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Programme */}
+          <div className="students-filter">
+            <label htmlFor="student-programme">
+              Programme
+            </label>
+
+            <select
+              id="student-programme"
+              value={programmeId}
+              onChange={(event) => {
+                setProgrammeId(event.target.value);
+                setPage(1);
+              }}
+              disabled={academicOptions.programmes.length === 0}
+            >
+              <option value="ALL">
+                All programmes
+              </option>
+
+              {filteredProgrammes.map((programme) => (
+                <option
+                  key={programme.id}
+                  value={programme.id}
+                >
+                  {getProgrammeName(programme)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Graduation year */}
+          <div className="students-filter">
+            <label htmlFor="student-batch">
+              Graduation Batch
+            </label>
+
+            <select
+              id="student-batch"
+              value={graduationYear}
+              onChange={(event) => {
+                setGraduationYear(event.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="ALL">
+                All batches
+              </option>
+
+              {GRADUATION_YEARS.map((year) => (
+                <option
+                  key={year}
+                  value={year}
+                >
+                  {year}
+                </option>
+              ))}
+            </select>
+          </div>
+
+        </div>
+
+        {catalogueError && (
+          <p className="students-catalogue-warning">
+            Academic filter options could not be loaded.
+            {catalogueError}
+          </p>
+        )}
 
       </section>
 
@@ -370,7 +668,12 @@ function AdminStudents() {
             <h2>Registered Students</h2>
 
             <p>
-              Showing {students.length} of {total} matching students
+              {total === 0
+                ? "Showing 0 students"
+                : `Showing ${(page - 1) * 10 + 1}–${Math.min(
+                    page * 10,
+                    total
+                  )} of ${total} matching students`}
             </p>
           </div>
 
@@ -390,7 +693,7 @@ function AdminStudents() {
             <h3>No students found</h3>
 
             <p>
-              Try another name, email or department.
+              Try another name, email or academic filter.
             </p>
 
             <button onClick={clearFilters}>
@@ -405,7 +708,9 @@ function AdminStudents() {
               <thead>
                 <tr>
                   <th>Student</th>
+                  <th>Programme / Degree</th>
                   <th>Department</th>
+                  <th>Batch</th>
                   <th>Applications</th>
                   <th>Interviews</th>
                   <th>Offers</th>
@@ -414,61 +719,98 @@ function AdminStudents() {
               </thead>
 
               <tbody>
-                {students.map((student) => (
-                  <tr key={student._id}>
+                {students.map((student) => {
+                  const programme = findProgramme(
+                    student.programmeId
+                  );
 
-                    <td>
-                      <div className="student-identity">
+                  return (
+                    <tr key={student._id}>
 
-                        <span className="student-avatar">
-                          {student.name.charAt(0).toUpperCase()}
+                      {/* Student */}
+                      <td>
+                        <div className="student-identity">
+
+                          <span className="student-avatar">
+                            {student.name.charAt(0).toUpperCase()}
+                          </span>
+
+                          <span>
+                            <strong>{student.name}</strong>
+                            <small>{student.email}</small>
+                          </span>
+
+                        </div>
+                      </td>
+
+                      {/* Programme and degree */}
+                      <td>
+                        <div className="student-academic-cell">
+
+                          <strong>
+                            {getProgrammeName(programme)}
+                          </strong>
+
+                          <small>
+                            {getDegreeName(
+                              academicOptions.degreeTypes,
+                              programme?.degreeType
+                            )}
+                          </small>
+
+                        </div>
+                      </td>
+
+                      {/* Department */}
+                      <td>
+                        <span className="student-department">
+                          {getProgrammeDepartment(
+                            student.department
+                          )}
                         </span>
+                      </td>
 
-                        <span>
-                          <strong>{student.name}</strong>
-                          <small>{student.email}</small>
+                      {/* Graduation batch */}
+                      <td>
+                        {student.expectedGraduationYear || "—"}
+                      </td>
+
+                      {/* Applications */}
+                      <td>
+                        {student.applicationStats.totalApplications}
+                      </td>
+
+                      {/* Interviews */}
+                      <td>
+                        {student.applicationStats.Interview}
+                      </td>
+
+                      {/* Offers */}
+                      <td>
+                        <span className="student-offer-count">
+                          {student.applicationStats.Offer}
                         </span>
+                      </td>
 
-                      </div>
-                    </td>
+                      {/* View */}
+                      <td>
+                        <button
+                          className="student-view-button"
+                          onClick={() => {
+                            setSelectedId(student._id);
+                            setDetailData(null);
+                            setDetailError("");
+                            setDetailMessage("");
+                            setPendingStatuses({});
+                          }}
+                        >
+                          View profile →
+                        </button>
+                      </td>
 
-                    <td>
-                      <span className="student-department">
-                        {student.department}
-                      </span>
-                    </td>
-
-                    <td>
-                      {student.applicationStats.totalApplications}
-                    </td>
-
-                    <td>
-                      {student.applicationStats.Interview}
-                    </td>
-
-                    <td>
-                      <span className="student-offer-count">
-                        {student.applicationStats.Offer}
-                      </span>
-                    </td>
-
-                    <td>
-                      <button
-                        className="student-view-button"
-                        onClick={() => {
-                          setSelectedId(student._id);
-                          setDetailData(null);
-                          setDetailError("");
-                          setDetailMessage("");
-                          setPendingStatuses({});
-                        }}
-                      >
-                        View profile →
-                      </button>
-                    </td>
-
-                  </tr>
-                ))}
+                    </tr>
+                  );
+                })}
               </tbody>
 
             </table>
@@ -482,7 +824,9 @@ function AdminStudents() {
 
             <button
               disabled={page <= 1}
-              onClick={() => setPage((value) => value - 1)}
+              onClick={() =>
+                setPage((value) => value - 1)
+              }
             >
               ← Previous
             </button>
@@ -493,7 +837,9 @@ function AdminStudents() {
 
             <button
               disabled={page >= pages}
-              onClick={() => setPage((value) => value + 1)}
+              onClick={() =>
+                setPage((value) => value + 1)
+              }
             >
               Next →
             </button>
@@ -564,16 +910,48 @@ function AdminStudents() {
                   </div>
 
                   <div>
-                    <strong>{detailData.student.name}</strong>
-
-                    <span>{detailData.student.email}</span>
+                    <strong>
+                      {detailData.student.name}
+                    </strong>
 
                     <span>
-                      Department: {detailData.student.department}
+                      {detailData.student.email}
                     </span>
 
                     <span>
-                      Registered: {formatDate(detailData.student.createdAt)}
+                      Department:{" "}
+                      {getProgrammeDepartment(
+                        detailData.student.department
+                      )}
+                    </span>
+
+                    <span>
+                      Degree:{" "}
+                      {getDegreeName(
+                        academicOptions.degreeTypes,
+                        findProgramme(
+                          detailData.student.programmeId
+                        )?.degreeType
+                      )}
+                    </span>
+
+                    <span>
+                      Programme:{" "}
+                      {getProgrammeName(
+                        findProgramme(
+                          detailData.student.programmeId
+                        )
+                      )}
+                    </span>
+
+                    <span>
+                      Graduation batch:{" "}
+                      {detailData.student.expectedGraduationYear || "Not provided"}
+                    </span>
+
+                    <span>
+                      Registered:{" "}
+                      {formatDate(detailData.student.createdAt)}
                     </span>
                   </div>
 
@@ -584,6 +962,7 @@ function AdminStudents() {
 
                   <div>
                     <span>Applications</span>
+
                     <strong>
                       {detailData.applications.length}
                     </strong>
@@ -591,6 +970,7 @@ function AdminStudents() {
 
                   <div>
                     <span>Offers</span>
+
                     <strong>
                       {detailData.applications.filter(
                         (app) => app.status === "Offer"
@@ -600,6 +980,7 @@ function AdminStudents() {
 
                   <div>
                     <span>Interviews</span>
+
                     <strong>
                       {detailData.applications.filter(
                         (app) => app.status === "Interview"
@@ -609,7 +990,7 @@ function AdminStudents() {
 
                 </div>
 
-                {/* Application history heading */}
+                {/* Application history */}
                 <div className="student-application-heading">
 
                   <h3>Application History</h3>
@@ -648,7 +1029,8 @@ function AdminStudents() {
                       const drive = app.drive;
 
                       const currentStatus =
-                        pendingStatuses[app._id] ?? app.status;
+                        pendingStatuses[app._id] ??
+                        app.status;
 
                       return (
                         <article

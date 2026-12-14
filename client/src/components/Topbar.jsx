@@ -11,6 +11,7 @@ const TITLES = {
   "/deadlines": "Deadlines",
   "/admin": "Overview",
   "/admin/students": "Students",
+  "/admin/applications": "Applications",
   "/admin/analytics": "Analytics",
   "/post-drive": "Post Drive",
   "/account": "Settings",

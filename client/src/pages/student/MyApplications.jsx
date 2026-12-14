@@ -2,7 +2,6 @@
 import { useState, useEffect } from "react";
 import { request, sendJson } from "../../api/api";
 import { getUser } from "../../utils/user";
-import { STATUSES } from "../../utils/constants";
 
 function MyApplications() {
   const user = getUser();
@@ -21,10 +20,10 @@ function MyApplications() {
 
       // Start each row's edit values from what is saved
       const startingEdits = {};
-      data.forEach((app) => {
-        startingEdits[app._id] = { status: app.status, notes: app.notes || "" };
-      });
-      setEdits(startingEdits);
+data.forEach((app) => {
+  startingEdits[app._id] = { notes: app.notes || "" };
+});
+setEdits(startingEdits);
     } catch (err) {
       setError(err.message);
     }
@@ -50,10 +49,9 @@ function MyApplications() {
 
     try {
       await sendJson(`/api/applications/${appId}`, "PUT", {
-        userId: user._id,
-        status: edits[appId].status,
-        notes: edits[appId].notes,
-      });
+  userId: user._id,
+  notes: edits[appId].notes,
+});
       setMessage("Saved!");
       loadApplications();
     } catch (err) {
@@ -92,21 +90,7 @@ function MyApplications() {
               <div><span>Applied on</span>{new Date(app.appliedDate).toLocaleDateString()}</div>
               <div><span>Last date</span>{new Date(app.drive.lastDate).toLocaleDateString()}</div>
             </div>
-
-            <div className="edit-row">
-              <label>Status</label>
-              <select
-                value={edits[app._id].status}
-                onChange={(e) => handleChange(app._id, "status", e.target.value)}
-              >
-                {STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
-            </div>
-
+            
             <div className="edit-row">
               <label>Notes</label>
               <textarea

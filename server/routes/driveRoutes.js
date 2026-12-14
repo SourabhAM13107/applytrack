@@ -1,86 +1,266 @@
+
 const express = require("express");
 const Drive = require("../models/Drive");
 const User = require("../models/User");
 const Application = require("../models/Application");
 const requireAdmin = require("../middleware/checkAdmin");
+
+const {
+  getProgrammeById,
+} = require("../config/academicPrograms");
+
 const router = express.Router();
 
+// =============================================
+// CHECK ACADEMIC ELIGIBILITY
+// =============================================
+
+function matchesAcademicEligibility(drive, user) {
+  const programme = getProgrammeById(user.programmeId);
+
+  const degreeType = programme?.degreeType;
+
+  const eligibleDegreeTypes =
+    Array.isArray(drive.eligibleDegreeTypes)
+      ? drive.eligibleDegreeTypes
+      : [];
+
+  const eligibleProgrammeIds =
+    Array.isArray(drive.eligibleProgrammeIds)
+      ? drive.eligibleProgrammeIds
+      : [];
+
+  const eligibleGraduationYears =
+    Array.isArray(drive.eligibleGraduationYears)
+      ? drive.eligibleGraduationYears
+      : [];
+
+  // Degree eligibility
+  if (
+    eligibleDegreeTypes.length > 0 &&
+    (
+      !degreeType ||
+      !eligibleDegreeTypes.includes(degreeType)
+    )
+  ) {
+    return false;
+  }
+
+  // Specific programme eligibility
+  if (
+    eligibleProgrammeIds.length > 0 &&
+    (
+      !user.programmeId ||
+      !eligibleProgrammeIds.includes(user.programmeId)
+    )
+  ) {
+    return false;
+  }
+
+  // Graduation year eligibility
+  if (
+    eligibleGraduationYears.length > 0 &&
+    (
+      !user.expectedGraduationYear ||
+      !eligibleGraduationYears.includes(
+        Number(user.expectedGraduationYear)
+      )
+    )
+  ) {
+    return false;
+  }
+
+  return true;
+}
+
+// =============================================
+// ADMIN: POST A NEW DRIVE
 // POST /api/drives
-// Admin posts a new drive. Body must include userId plus the drive fields.
+// =============================================
+
 router.post("/", async (req, res) => {
   try {
-    const { userId, ...driveData } = req.body;
+    const {
+      userId,
+      ...driveData
+    } = req.body;
 
-    // 1. Check that the person posting is an admin
-    const admin = await requireAdmin(userId, res, "Only admins can post drives");
+    const admin = await requireAdmin(
+      userId,
+      res,
+      "Only admins can post drives"
+    );
+
     if (!admin) return;
 
-    // 2. Save the drive
     const drive = await Drive.create(driveData);
+
     res.status(201).json(drive);
+
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    res.status(400).json({
+      message: error.message,
+    });
   }
 });
 
+// =============================================
+// STUDENT: GET ELIGIBLE DRIVES
 // GET /api/drives?userId=...
-// Returns only the drives this student is eligible for,
-// each marked applied: true or false
+// =============================================
+
 router.get("/", async (req, res) => {
   try {
     const { userId } = req.query;
 
-    // 1. Find the student
     const user = await User.findById(userId);
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
+
+    if (!user || user.role !== "student") {
+      return res.status(404).json({
+        message: "Student not found",
+      });
     }
 
-    // 2. Find drives open to this student's department (or to ALL)
-    const drives = await Drive.find({
-      eligibleDepartments: { $in: [user.department, "ALL"] },
+    // Department eligibility
+    const departmentDrives = await Drive.find({
+      eligibleDepartments: {
+        $in: [user.department, "ALL"],
+      },
     })
       .sort({ lastDate: 1 })
       .lean();
 
-    // 3. Find which of those this student already applied to
-    const applications = await Application.find({ user: user._id });
-    const appliedDriveIds = applications.map((a) => a.drive.toString());
+    // Degree, programme and batch eligibility
+    const eligibleDrives = departmentDrives.filter(
+      (drive) =>
+        matchesAcademicEligibility(drive, user)
+    );
 
-    // 4. Add applied: true/false to each drive
-    const result = drives.map((drive) => ({
+    // Find applications already submitted
+    const applications = await Application.find({
+      user: user._id,
+    }).select("drive");
+
+    const appliedDriveIds = new Set(
+      applications.map((application) =>
+        String(application.drive)
+      )
+    );
+
+    const result = eligibleDrives.map((drive) => ({
       ...drive,
-      applied: appliedDriveIds.includes(drive._id.toString()),
+      applied: appliedDriveIds.has(
+        String(drive._id)
+      ),
     }));
 
     res.json(result);
+
   } catch (error) {
-    res.status(400).json({ message: error.message });
-  }
-});// GET /api/drives/admin/all?userId=...
-// Admin only: every drive with the number of applicants
-router.get("/admin/all", async (req, res) => {
-  try {
-    const admin = await requireAdmin(req.query.userId, res, "Only admins can view this");
-    if (!admin) return;
-
-    const drives = await Drive.find().sort({ createdAt: -1 }).lean();
-
-    const result = [];
-    for (const drive of drives) {
-      const applicants = await Application.countDocuments({ drive: drive._id });
-      result.push({ ...drive, applicants });
-    }
-
-    res.json(result);
-  } catch (error) {
-    res.status(400).json({ message: error.message });
+    res.status(400).json({
+      message: error.message,
+    });
   }
 });
 
+// =============================================
+// ADMIN: GET ALL DRIVES
+// GET /api/drives/admin/all?userId=...
+// =============================================
 
+router.get("/admin/all", async (req, res) => {
+  try {
+    const admin = await requireAdmin(
+      req.query.userId,
+      res,
+      "Only admins can view this"
+    );
+
+    if (!admin) return;
+
+    const drives = await Drive.find()
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const result = await Promise.all(
+      drives.map(async (drive) => {
+        const applicants = await Application.countDocuments({
+          drive: drive._id,
+        });
+
+        return {
+          ...drive,
+          applicants,
+        };
+      })
+    );
+
+    res.json(result);
+
+  } catch (error) {
+    res.status(400).json({
+      message: error.message,
+    });
+  }
+});
+
+// =============================================
+// HELPER: BUILD ACADEMIC BREAKDOWN
+// =============================================
+
+function buildBreakdown(students, getKey) {
+  const groups = new Map();
+
+  students.forEach((student) => {
+    const key = getKey(student);
+
+    if (!groups.has(key)) {
+      groups.set(key, {
+        name: key,
+        students: 0,
+        applications: 0,
+        offers: 0,
+        placedStudents: 0,
+      });
+    }
+
+    const group = groups.get(key);
+
+    group.students += 1;
+
+    group.applications +=
+      student.totalApplications || 0;
+
+    group.offers +=
+      student.totalOffers || 0;
+
+    if (student.isPlaced) {
+      group.placedStudents += 1;
+    }
+  });
+
+  return Array.from(groups.values())
+    .map((group) => ({
+      ...group,
+
+      placementRate:
+        group.students > 0
+          ? Number(
+              (
+                (group.placedStudents / group.students) *
+                100
+              ).toFixed(1)
+            )
+          : 0,
+    }))
+    .sort((a, b) => b.students - a.students);
+}
+
+// =============================================
+// ADMIN: PLACEMENT OVERVIEW
 // GET /api/drives/admin/overview?userId=...
-// Admin dashboard statistics calculated from MongoDB.
+// =============================================
+
 router.get("/admin/overview", async (req, res) => {
   try {
     const admin = await requireAdmin(
@@ -103,30 +283,59 @@ router.get("/admin/overview", async (req, res) => {
       departmentOffers,
       topRecruiters,
       upcomingDeadlines,
+      academicStudents,
     ] = await Promise.all([
-      User.countDocuments({ role: "student" }),
 
+      // Total registered students
+      User.countDocuments({
+        role: "student",
+      }),
+
+      // Total drives
       Drive.countDocuments(),
 
+      // Total applications
       Application.countDocuments(),
 
-      Drive.countDocuments({ lastDate: { $gte: now } }),
+      // Active drives
+      Drive.countDocuments({
+        lastDate: { $gte: now },
+      }),
 
-      Application.distinct("user", { status: "Offer" }),
+      // Distinct students with at least one offer
+      Application.distinct("user", {
+        status: "Offer",
+      }),
 
+      // Department-wise student counts
       User.aggregate([
-        { $match: { role: "student" } },
+        {
+          $match: {
+            role: "student",
+          },
+        },
         {
           $group: {
             _id: "$department",
-            students: { $sum: 1 },
+            students: {
+              $sum: 1,
+            },
           },
         },
-        { $sort: { students: -1 } },
+        {
+          $sort: {
+            students: -1,
+          },
+        },
       ]),
 
+      // Department-wise placed students
       Application.aggregate([
-        { $match: { status: "Offer" } },
+        {
+          $match: {
+            status: "Offer",
+          },
+        },
         {
           $lookup: {
             from: "users",
@@ -135,22 +344,33 @@ router.get("/admin/overview", async (req, res) => {
             as: "student",
           },
         },
-        { $unwind: "$student" },
+        {
+          $unwind: "$student",
+        },
         {
           $group: {
             _id: "$student.department",
-            students: { $addToSet: "$user" },
+            students: {
+              $addToSet: "$user",
+            },
           },
         },
         {
           $project: {
-            placed: { $size: "$students" },
+            placed: {
+              $size: "$students",
+            },
           },
         },
       ]),
 
+      // Top recruiters
       Application.aggregate([
-        { $match: { status: "Offer" } },
+        {
+          $match: {
+            status: "Offer",
+          },
+        },
         {
           $lookup: {
             from: "drives",
@@ -159,87 +379,285 @@ router.get("/admin/overview", async (req, res) => {
             as: "drive",
           },
         },
-        { $unwind: "$drive" },
+        {
+          $unwind: "$drive",
+        },
         {
           $group: {
             _id: "$drive.companyName",
-            offers: { $sum: 1 },
-            roles: { $addToSet: "$drive.role" },
+            offers: {
+              $sum: 1,
+            },
+            roles: {
+              $addToSet: "$drive.role",
+            },
           },
         },
-        { $sort: { offers: -1 } },
-        { $limit: 5 },
+        {
+          $sort: {
+            offers: -1,
+          },
+        },
+        {
+          $limit: 5,
+        },
       ]),
 
-      Drive.find({ lastDate: { $gte: now } })
+      // Upcoming deadlines
+      Drive.find({
+        lastDate: {
+          $gte: now,
+        },
+      })
         .sort({ lastDate: 1 })
         .limit(5)
-        .select("companyName role lastDate packageLPA")
+        .select(
+          "companyName role lastDate packageLPA"
+        )
         .lean(),
+
+      // =====================================
+      // STUDENT ACADEMIC DATA
+      // =====================================
+
+      User.aggregate([
+        {
+          $match: {
+            role: "student",
+          },
+        },
+        {
+          $lookup: {
+            from: "applications",
+            let: {
+              studentId: "$_id",
+            },
+            pipeline: [
+              {
+                $match: {
+                  $expr: {
+                    $eq: ["$user", "$$studentId"],
+                  },
+                },
+              },
+              {
+                $project: {
+                  status: 1,
+                },
+              },
+            ],
+            as: "applications",
+          },
+        },
+        {
+          $addFields: {
+            totalApplications: {
+              $size: "$applications",
+            },
+
+            offerApplications: {
+              $filter: {
+                input: "$applications",
+                as: "application",
+                cond: {
+                  $eq: ["$$application.status", "Offer"],
+                },
+              },
+            },
+          },
+        },
+        {
+          $project: {
+            department: 1,
+            programmeId: 1,
+            expectedGraduationYear: 1,
+            totalApplications: 1,
+
+            totalOffers: {
+              $size: "$offerApplications",
+            },
+
+            isPlaced: {
+              $gt: [
+                {
+                  $size: "$offerApplications",
+                },
+                0,
+              ],
+            },
+          },
+        },
+      ]),
     ]);
+
+    // =====================================
+    // CALCULATE OVERALL STATISTICS
+    // =====================================
 
     const placed = placedStudentIds.length;
 
+    // =====================================
+    // DEPARTMENT-WISE ANALYTICS
+    // =====================================
+
     const departmentOfferMap = new Map(
-      departmentOffers.map((item) => [item._id, item.placed])
+      departmentOffers.map((item) => [
+        item._id,
+        item.placed,
+      ])
     );
 
     const departments = departmentTotals.map((item) => {
-      const placedCount = departmentOfferMap.get(item._id) || 0;
+      const placedCount =
+        departmentOfferMap.get(item._id) || 0;
 
       return {
         name: item._id,
         students: item.students,
         placed: placedCount,
+
         placementRate:
           item.students > 0
-            ? Number(((placedCount / item.students) * 100).toFixed(1))
+            ? Number(
+                (
+                  (placedCount / item.students) *
+                  100
+                ).toFixed(1)
+              )
             : 0,
       };
     });
+
+    // =====================================
+    // DEGREE-WISE ANALYTICS
+    // =====================================
+
+    const degreeWise = buildBreakdown(
+      academicStudents,
+      (student) => {
+        const programme = getProgrammeById(
+          student.programmeId
+        );
+
+        return programme?.degreeType || "Unspecified";
+      }
+    );
+
+    // =====================================
+    // PROGRAMME-WISE ANALYTICS
+    // =====================================
+
+    const programmeWise = buildBreakdown(
+      academicStudents,
+      (student) => student.programmeId || "Unspecified"
+    );
+
+    // =====================================
+    // BATCH-WISE ANALYTICS
+    // =====================================
+
+    const batchWise = buildBreakdown(
+      academicStudents,
+      (student) =>
+        student.expectedGraduationYear
+          ? String(student.expectedGraduationYear)
+          : "Unspecified"
+    ).sort((a, b) => {
+      if (a.name === "Unspecified") return 1;
+      if (b.name === "Unspecified") return -1;
+
+      return Number(a.name) - Number(b.name);
+    });
+
+    // =====================================
+    // SEND ANALYTICS RESPONSE
+    // =====================================
 
     res.json({
       totalStudents,
       totalDrives,
       activeDrives,
       totalApplications,
+
       placedStudents: placed,
+
       placementRate:
         totalStudents > 0
-          ? Number(((placed / totalStudents) * 100).toFixed(1))
+          ? Number(
+              (
+                (placed / totalStudents) *
+                100
+              ).toFixed(1)
+            )
           : 0,
+
+      // Existing department analytics
       departments,
+
+      // New academic analytics
+      academicBreakdown: {
+        degrees: degreeWise,
+        programmes: programmeWise,
+        batches: batchWise,
+      },
+
+      // Existing recruiter analytics
       topRecruiters: topRecruiters.map((item) => ({
         company: item._id,
         offers: item.offers,
         roles: item.roles,
       })),
+
+      // Existing deadline analytics
       upcomingDeadlines,
     });
+
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    res.status(400).json({
+      message: error.message,
+    });
   }
 });
 
+// =============================================
+// ADMIN: DELETE DRIVE
 // DELETE /api/drives/:id?userId=...
-// Admin only: deletes a drive and its applications
+// =============================================
+
 router.delete("/:id", async (req, res) => {
   try {
-    const admin = await requireAdmin(req.query.userId, res, "Only admins can delete drives");
+    const admin = await requireAdmin(
+      req.query.userId,
+      res,
+      "Only admins can delete drives"
+    );
+
     if (!admin) return;
 
-    const drive = await Drive.findByIdAndDelete(req.params.id);
+    const drive = await Drive.findByIdAndDelete(
+      req.params.id
+    );
+
     if (!drive) {
-      return res.status(404).json({ message: "Drive not found" });
+      return res.status(404).json({
+        message: "Drive not found",
+      });
     }
 
-    await Application.deleteMany({ drive: drive._id });
-    res.json({ message: "Drive deleted" });
+    // Remove applications linked to this drive
+    await Application.deleteMany({
+      drive: drive._id,
+    });
+
+    res.json({
+      message: "Drive deleted",
+    });
+
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    res.status(400).json({
+      message: error.message,
+    });
   }
 });
-
-
 
 module.exports = router;
