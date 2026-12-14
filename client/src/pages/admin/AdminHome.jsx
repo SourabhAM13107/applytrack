@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { request } from "../../api/api";
@@ -81,37 +82,39 @@ function AdminHome() {
 
       {drives.length === 0 && <p>No drives yet. Post your first one.</p>}
 
-      {drives.map((drive) => {
-        const isOpen = new Date(drive.lastDate) >= today;
-        return (
-          <div key={drive._id} className="card">
-            <div className="card-header">
-              <div>
-                <h3>{drive.companyName}</h3>
-                <p className="card-sub">{drive.role}</p>
+      <div className="card-grid">
+        {drives.map((drive) => {
+          const isOpen = new Date(drive.lastDate) >= today;
+          return (
+            <div key={drive._id} className="card">
+              <div className="card-header">
+                <div>
+                  <h3>{drive.companyName}</h3>
+                  <p className="card-sub">{drive.role}</p>
+                </div>
+                <span className={isOpen ? "badge badge-Offer" : "badge badge-Rejected"}>
+                  {isOpen ? "Open" : "Closed"}
+                </span>
               </div>
-              <span className={isOpen ? "badge badge-Offer" : "badge badge-Rejected"}>
-                {isOpen ? "Open" : "Closed"}
-              </span>
-            </div>
 
-            <div className="details">
-              <div><span>Applicants</span>{drive.applicants}</div>
-              <div><span>Eligible</span>{drive.eligibleDepartments.join(", ")}</div>
-              <div><span>Last date</span>{new Date(drive.lastDate).toLocaleDateString()}</div>
-              {drive.packageLPA !== undefined && (
-                <div><span>Package</span>{drive.packageLPA} LPA</div>
-              )}
-            </div>
+              <div className="details">
+                <div><span>Applicants</span>{drive.applicants}</div>
+                <div><span>Eligible</span>{drive.eligibleDepartments.join(", ")}</div>
+                <div><span>Last date</span>{new Date(drive.lastDate).toLocaleDateString()}</div>
+                {drive.packageLPA !== undefined && (
+                  <div><span>Package</span>{drive.packageLPA} LPA</div>
+                )}
+              </div>
 
-            <div className="card-footer">
-              <button className="danger-btn" onClick={() => handleDelete(drive)}>
-                Delete
-              </button>
+              <div className="card-footer">
+                <button className="danger-btn" onClick={() => handleDelete(drive)}>
+                  Delete
+                </button>
+              </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 }

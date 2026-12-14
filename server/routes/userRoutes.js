@@ -1,3 +1,4 @@
+const Application = require("../models/Application");
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
@@ -115,6 +116,111 @@ router.post("/signin", async (req, res) => {
     }
 
     res.status(200).json(safeUser(user));
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+});
+
+// Finds a user and checks the password. Returns the user, or null if wrong.
+async function userWithPassword(id, password) {
+  const user = await User.findById(id).select("+passwordHash");
+  if (!user) return null;
+  const ok = await bcrypt.compare(password || "", user.passwordHash);
+  return ok ? user : null;
+}
+
+// GET /api/users/:id/data
+// Everything stored about this user: profile, counts and applications
+router.get("/:id/data", async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const applications = await Application.find({ user: user._id })
+      .populate("drive")
+      .lean();
+
+    const counts = { total: applications.length, Applied: 0, Interview: 0, Offer: 0, Rejected: 0 };
+    applications.forEach((a) => {
+      counts[a.status] += 1;
+    });
+
+    res.json({ profile: safeUser(user), counts, applications });
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+});
+
+// PUT /api/users/:id
+// Updates name (and department for students). Body: { name, department, password }
+router.put("/:id", async (req, res) => {
+  try {
+    const { name, department, password } = req.body;
+
+    const user = await userWithPassword(req.params.id, password);
+    if (!user) {
+      return res.status(401).json({ message: "Incorrect password" });
+    }
+
+    if (!name || !name.trim()) {
+      return res.status(400).json({ message: "Name cannot be empty" });
+    }
+    user.name = name.trim();
+
+    if (user.role === "student" && department) {
+      user.department = department;
+    }
+
+    await user.save();
+    res.json(safeUser(user));
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+});
+
+// PUT /api/users/:id/password
+// Body: { currentPassword, newPassword }
+router.put("/:id/password", async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    const user = await userWithPassword(req.params.id, currentPassword);
+    if (!user) {
+      return res.status(401).json({ message: "Current password is incorrect" });
+    }
+    if (!newPassword || newPassword.length < 6) {
+      return res
+        .status(400)
+        .json({ message: "New password must be at least 6 characters" });
+    }
+    if (newPassword === currentPassword) {
+      return res
+        .status(400)
+        .json({ message: "New password must be different from the old one" });
+    }
+
+    user.passwordHash = await bcrypt.hash(newPassword, 10);
+    await user.save();
+    res.json({ message: "Password changed" });
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+});
+
+// DELETE /api/users/:id
+// Deletes the account and its applications. Body: { password }
+router.delete("/:id", async (req, res) => {
+  try {
+    const user = await userWithPassword(req.params.id, req.body.password);
+    if (!user) {
+      return res.status(401).json({ message: "Incorrect password" });
+    }
+
+    await Application.deleteMany({ user: user._id });
+    await User.findByIdAndDelete(user._id);
+    res.json({ message: "Account deleted" });
   } catch (error) {
     res.status(400).json({ message: error.message });
   }

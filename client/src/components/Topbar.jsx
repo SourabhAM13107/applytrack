@@ -1,25 +1,161 @@
-import { getUser } from "../utils/user";
+import { useState, useEffect, useRef } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { getUser, clearUser } from "../utils/user";
+import ConfirmDialog from "./ConfirmDialog";
 
-function Topbar() {
+const TITLES = {
+  "/dashboard": "Dashboard",
+  "/drives": "Drives",
+  "/my-applications": "My Applications",
+  "/deadlines": "Deadlines",
+  "/admin": "Overview",
+  "/post-drive": "Post Drive",
+  "/account": "Settings",
+  "/about": "About",
+};
+
+function Topbar({ sidebarOpen, onToggle }) {
   const user = getUser();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isAdmin = user.role === "admin";
+
+  const [open, setOpen] = useState(false);
+  const [askSignOut, setAskSignOut] = useState(false);
+  const boxRef = useRef(null);
+
+  const title = TITLES[location.pathname] || "ApplyTrack";
+  const today = new Date().toLocaleDateString("en", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+
+  useEffect(() => {
+    function onClick(e) {
+      if (boxRef.current && !boxRef.current.contains(e.target)) setOpen(false);
+    }
+    function onKey(e) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  function go(path) {
+    setOpen(false);
+    navigate(path);
+  }
+
+  function handleSignOut() {
+    clearUser();
+    navigate("/");
+  }
+
+  const items = [
+    { icon: "👤", label: "My profile", hint: "View and edit your details", path: "/account?tab=profile" },
+    { icon: "🗂️", label: "My data", hint: "See and download what we store", path: "/account?tab=data" },
+    { icon: "🔒", label: "Security", hint: "Change your password", path: "/account?tab=security" },
+    isAdmin
+      ? { icon: "📊", label: "Overview", hint: "Drives you manage", path: "/admin" }
+      : { icon: "📝", label: "My applications", hint: "Track your progress", path: "/my-applications" },
+    { icon: "⚙️", label: "Settings", hint: "All account options", path: "/account" },
+  ];
 
   return (
     <header className="topbar">
-      <div>
-        <div className="topbar-hello">Welcome back, {user.name}</div>
-        <div className="topbar-sub">NIT Warangal placement tracker</div>
-      </div>
+      <div className="topbar-left">
+        <button
+          className="toggle-btn"
+          onClick={onToggle}
+          title={sidebarOpen ? "Hide menu" : "Show menu"}
+        >
+          <span className={sidebarOpen ? "burger burger-open" : "burger"}>
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+        </button>
 
-      <div className="profile">
-        <div className="avatar">{user.name.charAt(0).toUpperCase()}</div>
         <div>
-          <div className="profile-name">{user.name}</div>
-          <div className="profile-mail">
-            {user.department ? `${user.department} · ` : ""}
-            {user.role}
+          <div className="topbar-hello">{title}</div>
+          <div className="topbar-sub">
+            {today} · NIT Warangal placement tracker
           </div>
         </div>
       </div>
+
+      <div className="profile-wrap" ref={boxRef}>
+        <button className="profile profile-btn" onClick={() => setOpen(!open)}>
+          <div className="avatar">{user.name.charAt(0).toUpperCase()}</div>
+          <div className="profile-text">
+            <div className="profile-name">{user.name}</div>
+            <div className="profile-mail">
+              {user.department ? `${user.department} · ` : ""}
+              {user.role}
+            </div>
+          </div>
+          <span className={open ? "chev chev-up" : "chev"}>▾</span>
+        </button>
+
+        {open && (
+          <div className="menu">
+            <div className="menu-head">
+              <div className="avatar big">{user.name.charAt(0).toUpperCase()}</div>
+              <div>
+                <div className="menu-name">{user.name}</div>
+                <div className="menu-mail">{user.email}</div>
+                <span className="tag">{isAdmin ? "Admin" : "Student"}</span>
+              </div>
+            </div>
+
+            <div className="menu-list">
+              {items.map((it) => (
+                <button key={it.label} className="menu-item" onClick={() => go(it.path)}>
+                  <span className="menu-icon">{it.icon}</span>
+                  <span>
+                    <strong>{it.label}</strong>
+                    <small>{it.hint}</small>
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <button
+              className="menu-item menu-out"
+              onClick={() => {
+                setOpen(false);
+                setAskSignOut(true);
+              }}
+            >
+              <span className="menu-icon">🚪</span>
+              <span>
+                <strong>Sign out</strong>
+              </span>
+            </button>
+          </div>
+        )}
+      </div>
+
+      <ConfirmDialog
+        open={askSignOut}
+        icon="👋"
+        title={`Leaving so soon, ${user.name.split(" ")[0]}?`}
+        message={
+          isAdmin
+            ? "You will need your email and password to get back into the admin area."
+            : "Your applications and deadlines stay safe. You just need to sign in again to see them."
+        }
+        cancelText="Stay signed in"
+        confirmText="Sign out"
+        danger
+        onCancel={() => setAskSignOut(false)}
+        onConfirm={handleSignOut}
+      />
     </header>
   );
 }

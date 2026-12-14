@@ -1,6 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 import SignIn from "./pages/shared/SignIn";
 import About from "./pages/shared/About";
+import Account from "./pages/shared/Account";
 import Dashboard from "./pages/student/Dashboard";
 import Drives from "./pages/student/Drives";
 import MyApplications from "./pages/student/MyApplications";
@@ -72,6 +73,14 @@ function App() {
         element={
           <ProtectedPage>
             <About />
+          </ProtectedPage>
+        }
+      />
+      <Route
+        path="/account"
+        element={
+          <ProtectedPage>
+            <Account />
           </ProtectedPage>
         }
       />

@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { request, sendJson } from "../../api/api";
 import { getUser } from "../../utils/user";
@@ -103,43 +104,45 @@ function Drives() {
         <p>No drives match your search.</p>
       )}
 
-      {visibleDrives.map((drive) => (
-        <div key={drive._id} className="card">
-          <div className="card-header">
-            <div>
-              <h3>{drive.companyName}</h3>
-              <p className="card-sub">{drive.role}</p>
+      <div className="card-grid">
+        {visibleDrives.map((drive) => (
+          <div key={drive._id} className="card">
+            <div className="card-header">
+              <div>
+                <h3>{drive.companyName}</h3>
+                <p className="card-sub">{drive.role}</p>
+              </div>
+              <span className="tag">{drive.driveType}</span>
             </div>
-            <span className="tag">{drive.driveType}</span>
-          </div>
 
-          <div className="details">
-            {drive.packageLPA !== undefined && (
-              <div><span>Package</span>{drive.packageLPA} LPA</div>
-            )}
-            {drive.stipend !== undefined && (
-              <div><span>Stipend</span>Rs {drive.stipend}/month</div>
-            )}
-            {drive.location && (
-              <div><span>Location</span>{drive.location}</div>
-            )}
-            <div><span>Work mode</span>{drive.workMode}</div>
-            <div><span>Minimum CGPA</span>{drive.minCGPA}</div>
-            <div><span>Eligible</span>{drive.eligibleDepartments.join(", ")}</div>
-            <div><span>Last date</span>{new Date(drive.lastDate).toLocaleDateString()}</div>
-          </div>
+            <div className="details">
+              {drive.packageLPA !== undefined && (
+                <div><span>Package</span>{drive.packageLPA} LPA</div>
+              )}
+              {drive.stipend !== undefined && (
+                <div><span>Stipend</span>Rs {drive.stipend}/month</div>
+              )}
+              {drive.location && (
+                <div><span>Location</span>{drive.location}</div>
+              )}
+              <div><span>Work mode</span>{drive.workMode}</div>
+              <div><span>Minimum CGPA</span>{drive.minCGPA}</div>
+              <div><span>Eligible</span>{drive.eligibleDepartments.join(", ")}</div>
+              <div><span>Last date</span>{new Date(drive.lastDate).toLocaleDateString()}</div>
+            </div>
 
-          {drive.description && <p>{drive.description}</p>}
+            {drive.description && <p>{drive.description}</p>}
 
-          <div className="card-footer">
-            {drive.applied ? (
-              <span className="badge badge-Applied">Applied</span>
-            ) : (
-              <button onClick={() => handleApply(drive._id)}>Apply</button>
-            )}
+            <div className="card-footer">
+              {drive.applied ? (
+                <span className="badge badge-Applied">Applied</span>
+              ) : (
+                <button onClick={() => handleApply(drive._id)}>Apply</button>
+              )}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }

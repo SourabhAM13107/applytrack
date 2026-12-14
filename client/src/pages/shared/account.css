@@ -1,0 +1,80 @@
+/* Styles for the Settings page. Every rule starts with .st */
+.st { display: flex; flex-direction: column; gap: 20px; }
+
+.st-banner {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 18px; color: #fff; padding: 26px;
+  border-radius: 24px; background: linear-gradient(130deg, #2e1065, #6d28d9 60%, #db2777);
+}
+.st-banner h1 { color: #fff; font-size: 28px; margin: 0; }
+.st-banner p { color: #ede9fe; margin: 2px 0 8px; word-break: break-all; }
+.st-avatar {
+  width: 76px; height: 76px; border-radius: 24px; background: rgba(255,255,255,0.18);
+  display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 700;
+}
+.st-who { flex: 1; min-width: 200px; }
+.st-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.st-chips span { font-size: 12px; border: 1px solid rgba(255,255,255,0.35); border-radius: 999px; padding: 3px 11px; }
+.st .st-signout { background: #fff; color: #4c1d95; }
+
+.st-body { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 20px; align-items: start; }
+.st-menu { display: flex; flex-direction: column; gap: 6px; }
+.st button.st-item {
+  display: flex; align-items: center; gap: 12px; text-align: left; border-radius: 16px;
+  background: none; color: var(--text); border: 1px solid transparent; padding: 10px 12px;
+}
+.st button.st-item:hover { background: var(--card); box-shadow: none; }
+.st button.st-item.on { background: var(--card); border-color: var(--accent); }
+.st-item strong, .st-item small { display: block; }
+.st-item small { font-weight: 400; color: var(--text-2); font-size: 12px; }
+.st-icon { font-size: 20px; }
+.st button.st-item.red strong { color: var(--danger); }
+.st button.st-item.red.on { background: #fff5f5; border-color: var(--danger); }
+
+.st-panel { border: 1px solid var(--border); border-radius: 22px; padding: 26px; animation: st-in 0.3s ease; min-width: 0; }
+.st-panel h2 { margin-bottom: 4px; }
+.st-panel h3 { margin-top: 22px; }
+.st-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 18px 0; }
+.st-narrow { max-width: 420px; margin-top: 18px; }
+.st-narrow .f { margin-bottom: 12px; }
+.st-warn { background: #fef3c7; color: #92400e; border-radius: 12px; padding: 8px 14px; font-size: 13px; }
+.st-note { font-size: 13px; color: var(--muted); margin-top: 18px; }
+
+.st-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 10px; margin-top: 14px; }
+.st-stats div { background: var(--card); border-radius: 16px; padding: 14px; }
+.st-stats strong { display: block; font-size: 28px; color: var(--accent-dark); }
+.st-stats span { font-size: 12px; color: var(--text-2); }
+
+.st-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.st .st-actions button {
+  background: var(--card); color: var(--text); border: 1px solid var(--border);
+  border-radius: 16px; padding: 18px; text-align: left;
+}
+.st .st-actions button:hover { border-color: var(--accent); }
+
+.st-meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: -4px 0 12px; }
+.st-meter i { height: 5px; border-radius: 9px; background: var(--border); }
+.st-meter.s1 i:nth-child(-n+1) { background: var(--danger); }
+.st-meter.s2 i:nth-child(-n+2) { background: var(--warning); }
+.st-meter.s3 i:nth-child(-n+3), .st-meter.s4 i { background: var(--success); }
+.st-show { display: flex; align-items: center; gap: 4px; }
+.st-checks { list-style: none; padding: 0; font-size: 13px; color: var(--muted); }
+.st-checks li.ok { color: var(--success); }
+
+.st-table { overflow-x: auto; margin: 16px 0; }
+.st-table table { width: 100%; border-collapse: collapse; }
+.st-table th, .st-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+.st-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.st-danger h2 { color: var(--danger); }
+
+@keyframes st-in { from { opacity: 0; transform: translateY(8px); } }
+
+@media (max-width: 1000px) {
+  .st-body { grid-template-columns: 1fr; }
+  .st-menu { flex-direction: row; overflow-x: auto; }
+  .st button.st-item { flex-shrink: 0; }
+  .st-item small { display: none; }
+}
+
+/* Labels above full-width boxes */
+.st .f label { display: block; margin-bottom: 4px; }
+.st .f input, .st .f select { width: 100%; margin: 0; }

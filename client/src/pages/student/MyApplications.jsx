@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { request, sendJson } from "../../api/api";
 import { getUser } from "../../utils/user";
@@ -73,51 +74,53 @@ function MyApplications() {
         <p>You have not applied to any drives yet. Go to Drives and apply.</p>
       )}
 
-      {applications.map((app) => (
-        <div key={app._id} className="card">
-          <div className="card-header">
-            <div>
-              <h3>{app.drive.companyName}</h3>
-              <p className="card-sub">{app.drive.role}</p>
+      <div className="card-grid">
+        {applications.map((app) => (
+          <div key={app._id} className="card">
+            <div className="card-header">
+              <div>
+                <h3>{app.drive.companyName}</h3>
+                <p className="card-sub">{app.drive.role}</p>
+              </div>
+              <span className={`badge badge-${app.status}`}>{app.status}</span>
             </div>
-            <span className={`badge badge-${app.status}`}>{app.status}</span>
-          </div>
 
-          <div className="details">
-            {app.drive.packageLPA !== undefined && (
-              <div><span>Package</span>{app.drive.packageLPA} LPA</div>
-            )}
-            <div><span>Applied on</span>{new Date(app.appliedDate).toLocaleDateString()}</div>
-            <div><span>Last date</span>{new Date(app.drive.lastDate).toLocaleDateString()}</div>
-          </div>
+            <div className="details">
+              {app.drive.packageLPA !== undefined && (
+                <div><span>Package</span>{app.drive.packageLPA} LPA</div>
+              )}
+              <div><span>Applied on</span>{new Date(app.appliedDate).toLocaleDateString()}</div>
+              <div><span>Last date</span>{new Date(app.drive.lastDate).toLocaleDateString()}</div>
+            </div>
 
-          <div className="edit-row">
-            <label>Status</label>
-            <select
-              value={edits[app._id].status}
-              onChange={(e) => handleChange(app._id, "status", e.target.value)}
-            >
-              {STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </div>
+            <div className="edit-row">
+              <label>Status</label>
+              <select
+                value={edits[app._id].status}
+                onChange={(e) => handleChange(app._id, "status", e.target.value)}
+              >
+                {STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div className="edit-row">
-            <label>Notes</label>
-            <textarea
-              value={edits[app._id].notes}
-              onChange={(e) => handleChange(app._id, "notes", e.target.value)}
-            />
-          </div>
+            <div className="edit-row">
+              <label>Notes</label>
+              <textarea
+                value={edits[app._id].notes}
+                onChange={(e) => handleChange(app._id, "notes", e.target.value)}
+              />
+            </div>
 
-          <div className="card-footer">
-            <button onClick={() => handleSave(app._id)}>Save</button>
+            <div className="card-footer">
+              <button onClick={() => handleSave(app._id)}>Save</button>
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }

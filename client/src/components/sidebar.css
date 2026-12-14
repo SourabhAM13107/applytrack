@@ -1,0 +1,32 @@
+/* Slim icon-bar mode for the sidebar */
+.app-layout .sidebar {
+  transition: width 0.3s ease, padding 0.3s ease, transform 0.3s ease;
+  overflow-x: hidden;
+}
+.side-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.app-layout .side-toggle {
+  width: 32px; height: 32px; flex-shrink: 0; padding: 0; border-radius: 10px;
+  background: var(--card); color: var(--accent-dark); border: 1px solid var(--border); font-size: 18px;
+}
+.nav-text { white-space: nowrap; }
+
+@media (min-width: 801px) {
+  .app-layout .sidebar.mini { width: 78px; padding-left: 10px; padding-right: 10px; }
+  .sidebar.mini .brand,
+  .sidebar.mini .nav-text,
+  .sidebar.mini .side-user-text { display: none; }
+  .sidebar.mini .side-top { justify-content: center; }
+  .sidebar.mini .nav-label {
+    font-size: 0; height: 1px; padding: 0; margin: 12px 8px; background: var(--border);
+  }
+  .sidebar.mini .nav a { justify-content: center; padding: 9px 0; }
+  .sidebar.mini .nav a:hover { transform: scale(1.08); }
+  .sidebar.mini .side-user { flex-direction: column; padding: 10px 0; }
+}
+
+/* Phones: fully hidden until the menu button is pressed */
+@media (max-width: 800px) {
+  .app-layout .sidebar { width: 260px; }
+  .app-layout .sidebar.mini { transform: translateX(-120%); }
+  .app-layout .side-toggle { display: none; }
+}
