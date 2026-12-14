@@ -1,39 +1,64 @@
+
 import { useState, useEffect } from "react";
 import { request, sendJson } from "../../api/api";
 import { getUser } from "../../utils/user";
 
-const AVATAR_COLORS = ["#7c3aed", "#0d9488", "#db2777", "#d97706", "#2563eb", "#16a34a"];
-
-function colorFor(name) {
-  let sum = 0;
-  for (const ch of name) sum += ch.charCodeAt(0);
-  return AVATAR_COLORS[sum % AVATAR_COLORS.length];
-}
-
-// Whole days from today until the deadline (negative if it has passed)
 function getDaysLeft(deadline) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
+
   const last = new Date(deadline);
+
+  if (Number.isNaN(last.getTime())) return null;
+
   last.setHours(0, 0, 0, 0);
+
   return Math.round((last - today) / (1000 * 60 * 60 * 24));
 }
 
-// Text and colour class for how urgent a deadline is
 function urgency(days) {
+  if (days === null) return { cls: "u-over", text: "Date unavailable" };
   if (days < 0) return { cls: "u-over", text: `${Math.abs(days)}d overdue` };
   if (days === 0) return { cls: "u-hot", text: "Due today" };
   if (days <= 2) return { cls: "u-hot", text: `${days}d left` };
   if (days <= 7) return { cls: "u-soon", text: `${days}d left` };
+
   return { cls: "u-ok", text: `${days}d left` };
 }
 
-// How much of the application window has already passed (0 to 100)
 function windowUsed(start, end) {
-  const total = new Date(end) - new Date(start);
+  if (!start || !end) return 0;
+
+  const startDate = new Date(start);
+  const endDate = new Date(end);
+
+  if (
+    Number.isNaN(startDate.getTime()) ||
+    Number.isNaN(endDate.getTime())
+  ) {
+    return 0;
+  }
+
+  const total = endDate - startDate;
   if (total <= 0) return 100;
-  const used = ((new Date() - new Date(start)) / total) * 100;
+
+  const used = ((Date.now() - startDate.getTime()) / total) * 100;
+
   return Math.max(0, Math.min(100, Math.round(used)));
+}
+
+function formatDate(value) {
+  if (!value) return "Not specified";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "Not specified";
+
+  return date.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 }
 
 const RANGES = [
@@ -58,102 +83,211 @@ function Deadlines() {
   const [message, setMessage] = useState("");
   const [range, setRange] = useState("all");
   const [scope, setScope] = useState("all");
-  const [leaving, setLeaving] = useState([]); // drive ids showing "Applied" and fading out
-  const [gone, setGone] = useState([]); // drive ids already removed from the view
-
-  // Combine my applications with the eligible drives I have not applied to
-  async function loadAll() {
-    try {
-      const apps = await request(`/api/applications?userId=${user._id}`);
-      const drives = await request(`/api/drives?userId=${user._id}`);
-
-      const fromApps = apps
-        .filter((a) => a.drive && a.drive.lastDate)
-        .map((a) => ({
-          id: a._id,
-          drive: a.drive,
-          applied: true,
-          status: a.status,
-          start: a.appliedDate,
-        }));
-
-      const fromDrives = drives
-        .filter((d) => !d.applied && d.lastDate)
-        .map((d) => ({
-          id: d._id,
-          drive: d,
-          applied: false,
-          status: null,
-          start: d.createdAt,
-        }));
-
-      setItems([...fromApps, ...fromDrives]);
-    } catch (err) {
-      setError(err.message);
-    }
-    setLoading(false);
-  }
+  const [leaving, setLeaving] = useState([]);
+  const [gone, setGone] = useState([]);
+  const [applyingId, setApplyingId] = useState(null);
 
   useEffect(() => {
+    let cancelled = false;
+
+    async function loadAll() {
+      setLoading(true);
+      setError("");
+
+      try {
+        const userId = user?._id;
+
+        if (!userId) {
+          throw new Error("Please sign in to view your deadlines.");
+        }
+
+        const [appsData, drivesData] = await Promise.all([
+          request(`/api/applications?userId=${encodeURIComponent(userId)}`),
+          request(`/api/drives?userId=${encodeURIComponent(userId)}`),
+        ]);
+
+        const apps = Array.isArray(appsData) ? appsData : [];
+        const drives = Array.isArray(drivesData) ? drivesData : [];
+
+        const fromApps = apps
+          .filter((app) => app.drive && app.drive.lastDate)
+          .map((app) => ({
+            id: app._id,
+            drive: app.drive,
+            applied: true,
+            status: app.status || "Applied",
+            start: app.appliedDate,
+          }));
+
+        const fromDrives = drives
+          .filter((drive) => !drive.applied && drive.lastDate)
+          .map((drive) => ({
+            id: drive._id,
+            drive,
+            applied: false,
+            status: null,
+            start: drive.createdAt,
+          }));
+
+        if (!cancelled) {
+          setItems([...fromApps, ...fromDrives]);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.message || "Unable to load deadlines.");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
     loadAll();
-  }, []);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user?._id]);
 
   async function handleApply(driveId) {
+    if (applyingId !== null) return;
+
     setError("");
     setMessage("");
+    setApplyingId(driveId);
+
     try {
-      // 1. Save to the database (shows up in My Applications and the Dashboard)
-      await sendJson("/api/applications", "POST", { userId: user._id, driveId });
-      setMessage("Applied! You can track it in My Applications.");
+      await sendJson("/api/applications", "POST", {
+        userId: user._id,
+        driveId,
+      });
 
-      // 2. Show "Applied" on the row and start the fade-out
-      setLeaving((prev) => [...prev, driveId]);
+      setMessage("Applied successfully! Track your application in My Applications.");
 
-      // 3. After the animation, remove the row from this page
-      setTimeout(() => {
-        setGone((prev) => [...prev, driveId]);
-        setLeaving((prev) => prev.filter((id) => id !== driveId));
+      setLeaving((previous) => [...previous, driveId]);
+
+      window.setTimeout(() => {
+        setGone((previous) => [...previous, driveId]);
+        setLeaving((previous) =>
+          previous.filter((id) => id !== driveId)
+        );
       }, 1600);
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Unable to submit your application.");
+    } finally {
+      setApplyingId(null);
     }
   }
 
-  if (loading) return <p>Loading deadlines...</p>;
+  function payText(drive) {
+    if (drive.packageLPA !== undefined) {
+      return `${drive.packageLPA} LPA`;
+    }
 
-  // Add the number of days to every item, hide removed rows, sort by date
+    if (drive.stipend !== undefined) {
+      return `₹${drive.stipend}/month`;
+    }
+
+    return "Not disclosed";
+  }
+
+  if (loading) {
+    return (
+      <div className="deadlines-loading">
+        <div className="deadlines-spinner" />
+        <p>Organising your placement deadlines...</p>
+      </div>
+    );
+  }
+
   const all = items
-    .filter((it) => !gone.includes(it.drive._id))
-    .map((it) => ({ ...it, days: getDaysLeft(it.drive.lastDate) }))
-    .sort((a, b) => new Date(a.drive.lastDate) - new Date(b.drive.lastDate));
+    .filter((item) => !gone.includes(item.drive._id))
+    .map((item) => ({
+      ...item,
+      days: getDaysLeft(item.drive.lastDate),
+    }))
+    .sort((a, b) => {
+      if (a.days === null) return 1;
+      if (b.days === null) return -1;
 
-  // Summary numbers (always based on everything still shown)
-  const dueToday = all.filter((i) => i.days === 0).length;
-  const thisWeek = all.filter((i) => i.days >= 0 && i.days <= 7).length;
-  const notApplied = all.filter(
-    (i) => !i.applied && !leaving.includes(i.drive._id) && i.days >= 0
+      return (
+        new Date(a.drive.lastDate) - new Date(b.drive.lastDate)
+      );
+    });
+
+  const dueToday = all.filter((item) => item.days === 0).length;
+
+  const thisWeek = all.filter(
+    (item) => item.days !== null && item.days >= 0 && item.days <= 7
   ).length;
-  const overdue = all.filter((i) => i.days < 0).length;
 
-  // The nearest deadline that has not passed
-  const next = all.find((i) => i.days >= 0);
+  const notApplied = all.filter(
+    (item) =>
+      !item.applied &&
+      !leaving.includes(item.drive._id) &&
+      item.days !== null &&
+      item.days >= 0
+  ).length;
 
-  // Apply the two filters
-  const visible = all.filter((i) => {
+  const overdue = all.filter(
+    (item) => item.days !== null && item.days < 0
+  ).length;
+
+  const next = all.find(
+    (item) => item.days !== null && item.days >= 0
+  );
+
+  const visible = all.filter((item) => {
     const scopeOk =
-      scope === "all" || (scope === "applied" ? i.applied : !i.applied);
+      scope === "all" ||
+      (scope === "applied" ? item.applied : !item.applied);
+
     let rangeOk = true;
-    if (range === "week") rangeOk = i.days >= 0 && i.days <= 7;
-    if (range === "month") rangeOk = i.days >= 0 && i.days <= 30;
-    if (range === "overdue") rangeOk = i.days < 0;
+
+    if (range === "week") {
+      rangeOk = item.days !== null && item.days >= 0 && item.days <= 7;
+    }
+
+    if (range === "month") {
+      rangeOk = item.days !== null && item.days >= 0 && item.days <= 30;
+    }
+
+    if (range === "overdue") {
+      rangeOk = item.days !== null && item.days < 0;
+    }
+
     return scopeOk && rangeOk;
   });
 
   const groups = [
-    { title: "Overdue", cls: "g-over", rows: visible.filter((i) => i.days < 0) },
-    { title: "Due today", cls: "g-hot", rows: visible.filter((i) => i.days === 0) },
-    { title: "This week", cls: "g-soon", rows: visible.filter((i) => i.days >= 1 && i.days <= 7) },
-    { title: "Later", cls: "g-ok", rows: visible.filter((i) => i.days > 7) },
+    {
+      title: "Overdue",
+      cls: "g-over",
+      rows: visible.filter((item) => item.days !== null && item.days < 0),
+    },
+    {
+      title: "Due today",
+      cls: "g-hot",
+      rows: visible.filter((item) => item.days === 0),
+    },
+    {
+      title: "This week",
+      cls: "g-soon",
+      rows: visible.filter(
+        (item) => item.days !== null && item.days >= 1 && item.days <= 7
+      ),
+    },
+    {
+      title: "Later",
+      cls: "g-ok",
+      rows: visible.filter(
+        (item) => item.days !== null && item.days > 7
+      ),
+    },
+    {
+      title: "Date unavailable",
+      cls: "g-over",
+      rows: visible.filter((item) => item.days === null),
+    },
   ];
 
   const summary = [
@@ -163,150 +297,235 @@ function Deadlines() {
     { label: "Overdue", value: overdue, cls: "s-over" },
   ];
 
-  function payText(drive) {
-    if (drive.packageLPA !== undefined) return `${drive.packageLPA} LPA`;
-    if (drive.stipend !== undefined) return `Rs ${drive.stipend}/mo`;
-    return "Not disclosed";
-  }
-
-  function renderRow(it) {
-    const d = it.drive;
-    const u = urgency(it.days);
-    const date = new Date(d.lastDate);
-    const used = windowUsed(it.start, d.lastDate);
-    const isLeaving = leaving.includes(d._id);
+  function renderRow(item) {
+    const drive = item.drive;
+    const status = urgency(item.days);
+    const date = new Date(drive.lastDate);
+    const used = windowUsed(item.start, drive.lastDate);
+    const isLeaving = leaving.includes(drive._id);
+    const companyName = drive.companyName || "Company";
 
     return (
-      <div key={it.id} className={isLeaving ? "dl-row dl-leaving" : "dl-row"}>
+      <article
+        key={item.id}
+        className={isLeaving ? "dl-row dl-leaving" : "dl-row"}
+      >
         <div className="dl-date">
-          <span>{date.toLocaleString("en", { month: "short" })}</span>
-          <strong>{date.getDate()}</strong>
+          <span>
+            {item.days === null
+              ? "—"
+              : date.toLocaleString("en", { month: "short" })}
+          </span>
+          <strong>
+            {item.days === null ? "—" : date.getDate()}
+          </strong>
         </div>
 
-        <div className="dl-avatar" style={{ background: colorFor(d.companyName) }}>
-          {d.companyName.charAt(0).toUpperCase()}
+        <div className="dl-avatar">
+          {companyName.charAt(0).toUpperCase()}
         </div>
 
         <div className="dl-main">
           <div className="dl-title">
-            {d.companyName} <span>· {d.role}</span>
+            {companyName}
+            <span> · {drive.role || "Role not specified"}</span>
           </div>
+
           <div className="dl-meta">
-            {payText(d)} · {d.driveType} · Min CGPA {d.minCGPA}
+            {payText(drive)} · {drive.driveType || "Opportunity"} ·
+            {" "}Min CGPA {drive.minCGPA ?? "Not specified"}
           </div>
-          <div className="dl-progress" title={`${used}% of the application window used`}>
-            <div className={`dl-progress-fill ${u.cls}`} style={{ width: `${used}%` }}></div>
+
+          <div
+            className="dl-progress"
+            title={`${used}% of the application window used`}
+          >
+            <div
+              className={`dl-progress-fill ${status.cls}`}
+              style={{ width: `${used}%` }}
+            />
           </div>
         </div>
 
         <div className="dl-side">
-          <span className={`urg ${u.cls}`}>{u.text}</span>
+          <span className={`urg ${status.cls}`}>
+            {status.text}
+          </span>
+
           {isLeaving ? (
             <span className="badge badge-Offer">Applied ✓</span>
-          ) : it.applied ? (
-            <span className={`badge badge-${it.status}`}>{it.status}</span>
-          ) : it.days >= 0 ? (
-            <button className="dl-apply" onClick={() => handleApply(d._id)}>
-              Apply
+          ) : item.applied ? (
+            <span className={`badge badge-${item.status}`}>
+              {item.status}
+            </span>
+          ) : item.days !== null && item.days >= 0 ? (
+            <button
+              className="dl-apply"
+              onClick={() => handleApply(drive._id)}
+              disabled={applyingId !== null}
+            >
+              {applyingId === drive._id ? "Applying..." : "Apply"}
             </button>
           ) : (
             <span className="badge badge-Rejected">Missed</span>
           )}
         </div>
-      </div>
+      </article>
     );
   }
 
   return (
-    <div>
-      <h1>Deadlines</h1>
-      <p>Every deadline that matters, from your applications and the drives open to you.</p>
+    <div className="deadlines-page">
+      <header className="deadlines-heading">
+        <div>
+          <span className="admin-eyebrow">STAY AHEAD</span>
+          <h1>Placement Deadlines</h1>
+          <p>
+            Every important deadline, from your applications and the
+            placement drives open to you.
+          </p>
+        </div>
 
-      {message && <div className="alert alert-success">{message}</div>}
-      {error && <div className="alert alert-error">{error}</div>}
+        <div className="deadlines-total">
+          <strong>{all.length}</strong>
+          <span>Tracked deadlines</span>
+        </div>
+      </header>
 
-      {/* Next deadline hero */}
+      {message && (
+        <div className="alert alert-success" role="status">
+          {message}
+        </div>
+      )}
+
+      {error && (
+        <div className="alert alert-error" role="alert">
+          {error}
+        </div>
+      )}
+
       {next && (
-        <div className="dl-hero">
-          <div>
+        <section className="dl-hero">
+          <div className="dl-hero-content">
             <div className="dl-hero-label">Next deadline</div>
+
             <div className="dl-hero-title">
-              {next.drive.companyName} · {next.drive.role}
+              {next.drive.companyName || "Company"} ·{" "}
+              {next.drive.role || "Role not specified"}
             </div>
+
             <div className="dl-hero-sub">
-              Closes {new Date(next.drive.lastDate).toLocaleDateString()} ·{" "}
+              Closes {formatDate(next.drive.lastDate)} ·{" "}
               {payText(next.drive)} ·{" "}
-              {next.applied ? `Status: ${next.status}` : "You have not applied yet"}
+              {next.applied
+                ? `Status: ${next.status}`
+                : "You have not applied yet"}
             </div>
+
             {!next.applied && (
               <button
                 className="dl-hero-btn"
-                disabled={leaving.includes(next.drive._id)}
+                disabled={
+                  applyingId !== null ||
+                  leaving.includes(next.drive._id)
+                }
                 onClick={() => handleApply(next.drive._id)}
               >
-                {leaving.includes(next.drive._id) ? "Applied ✓" : "Apply now"}
+                {applyingId === next.drive._id
+                  ? "Applying..."
+                  : leaving.includes(next.drive._id)
+                    ? "Applied ✓"
+                    : "Apply now →"}
               </button>
             )}
           </div>
+
           <div className="dl-hero-count">
             <strong>{next.days}</strong>
             <span>{next.days === 1 ? "day left" : "days left"}</span>
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Summary numbers */}
-      <div className="dl-summary">
-        {summary.map((s) => (
-          <div key={s.label} className={`dl-stat ${s.cls}`}>
-            <strong>{s.value}</strong>
-            <span>{s.label}</span>
+      <section className="dl-summary">
+        {summary.map((stat) => (
+          <div key={stat.label} className={`dl-stat ${stat.cls}`}>
+            <strong>{stat.value}</strong>
+            <span>{stat.label}</span>
           </div>
         ))}
-      </div>
+      </section>
 
-      {/* Filters */}
-      <div className="dl-filters">
-        <div className="pill-group">
-          {RANGES.map((r) => (
-            <button
-              key={r.key}
-              className={range === r.key ? "pill pill-on" : "pill"}
-              onClick={() => setRange(r.key)}
-            >
-              {r.label}
-            </button>
-          ))}
+      <section className="dl-filters">
+        <div className="dl-filter-block">
+          <span className="dl-filter-label">Deadline</span>
+          <div className="pill-group">
+            {RANGES.map((item) => (
+              <button
+                key={item.key}
+                className={range === item.key ? "pill pill-on" : "pill"}
+                onClick={() => setRange(item.key)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="pill-group">
-          {SCOPES.map((s) => (
-            <button
-              key={s.key}
-              className={scope === s.key ? "pill pill-on" : "pill"}
-              onClick={() => setScope(s.key)}
-            >
-              {s.label}
-            </button>
-          ))}
+
+        <div className="dl-filter-block">
+          <span className="dl-filter-label">Application status</span>
+          <div className="pill-group">
+            {SCOPES.map((item) => (
+              <button
+                key={item.key}
+                className={scope === item.key ? "pill pill-on" : "pill"}
+                onClick={() => setScope(item.key)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      </section>
 
       {all.length === 0 && (
-        <p>No deadlines left. Drives open to your department will appear here.</p>
+        <div className="deadlines-empty">
+          <span>◇</span>
+          <h3>No deadlines to track</h3>
+          <p>
+            Drives open to your academic profile will appear here.
+            Check back when new opportunities are published.
+          </p>
+        </div>
       )}
-      {all.length > 0 && visible.length === 0 && <p>Nothing matches these filters.</p>}
 
-      {/* Timeline groups */}
+      {all.length > 0 && visible.length === 0 && (
+        <div className="deadlines-empty compact">
+          <h3>Nothing matches these filters</h3>
+          <p>Try selecting a different deadline range or application status.</p>
+          <button
+            onClick={() => {
+              setRange("all");
+              setScope("all");
+            }}
+          >
+            Clear filters
+          </button>
+        </div>
+      )}
+
       {groups.map(
-        (g) =>
-          g.rows.length > 0 && (
-            <div key={g.title} className="dl-group">
-              <div className={`dl-group-head ${g.cls}`}>
-                <span className="dot"></span>
-                {g.title} <em>{g.rows.length}</em>
+        (group) =>
+          group.rows.length > 0 && (
+            <section key={group.title} className="dl-group">
+              <div className={`dl-group-head ${group.cls}`}>
+                <span className="dot" />
+                {group.title}
+                <em>{group.rows.length}</em>
               </div>
-              {g.rows.map(renderRow)}
-            </div>
+
+              {group.rows.map(renderRow)}
+            </section>
           )
       )}
     </div>
