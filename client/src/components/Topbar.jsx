@@ -6,7 +6,7 @@ import ConfirmDialog from "./ConfirmDialog";
 
 const TITLES = {
   "/dashboard": "Dashboard",
-  "/drives": "Drives",
+  "/drives": "Explore Drives",
   "/my-applications": "My Applications",
   "/deadlines": "Deadlines",
   "/admin": "Overview",
@@ -18,40 +18,26 @@ const TITLES = {
   "/about": "About",
 };
 
-function Topbar() {
+function Topbar({ onToggle }) {
   const user = getUser();
   const navigate = useNavigate();
   const location = useLocation();
-  const isAdmin = user.role === "admin";
+
+  const isAdmin = user?.role === "admin";
 
   const [open, setOpen] = useState(false);
   const [askSignOut, setAskSignOut] = useState(false);
-
-  // Persistent theme state
-  const [theme, setTheme] = useState(
-    () => localStorage.getItem("applytrack-theme") || "light"
-  );
 
   const boxRef = useRef(null);
 
   const title = TITLES[location.pathname] || "ApplyTrack";
 
   const today = new Date().toLocaleDateString("en", {
-    weekday: "short",
+    weekday: "long",
     day: "numeric",
     month: "short",
   });
 
-  // Dark / Light mode toggle
-  function toggleTheme() {
-    const nextTheme = theme === "light" ? "dark" : "light";
-
-    setTheme(nextTheme);
-    localStorage.setItem("applytrack-theme", nextTheme);
-    document.documentElement.setAttribute("data-theme", nextTheme);
-  }
-
-  // Close profile dropdown when clicking outside
   useEffect(() => {
     function onClick(event) {
       if (
@@ -87,102 +73,101 @@ function Topbar() {
     navigate("/");
   }
 
-  // Profile dropdown navigation
   const items = [
     {
-      icon: "👤",
+      icon: "♙",
       label: "My profile",
       hint: "View and edit your details",
       path: "/account?tab=profile",
     },
     {
-      icon: "🗂️",
+      icon: "▤",
       label: "My data",
-      hint: "See and download what we store",
+      hint: "See and download your data",
       path: "/account?tab=data",
     },
     {
-      icon: "🔒",
+      icon: "⌑",
       label: "Security",
-      hint: "Change your password",
+      hint: "Manage your password",
       path: "/account?tab=security",
     },
     isAdmin
       ? {
-          icon: "📊",
+          icon: "▦",
           label: "Overview",
           hint: "Placement dashboard",
           path: "/admin",
         }
       : {
-          icon: "📝",
+          icon: "▣",
           label: "My applications",
           hint: "Track your progress",
           path: "/my-applications",
         },
     {
-      icon: "⚙️",
+      icon: "⚙",
       label: "Settings",
-      hint: "All account options",
+      hint: "Account preferences",
       path: "/account",
     },
   ];
 
   return (
-    <header className="topbar">
-
-      {/* Left side: Page title */}
+    <header className="topbar refined-topbar">
       <div className="topbar-left">
-        <div>
-          <div className="topbar-hello">{title}</div>
+        <button
+          type="button"
+          className="topbar-menu-toggle"
+          onClick={onToggle}
+          aria-label="Toggle navigation"
+        >
+          ☰
+        </button>
+
+        <div className="topbar-heading">
+          <div className="topbar-breadcrumb">
+            APPLYTRACK <span>/</span> {title.toUpperCase()}
+          </div>
+
+          <div className="topbar-hello">
+            {title}
+          </div>
 
           <div className="topbar-sub">
-            {today} · NIT Warangal placement tracker
+            {today} · NIT Warangal Placement Portal
           </div>
         </div>
       </div>
 
-      {/* Right side actions */}
       <div className="topbar-actions">
+        <div className="topbar-status">
+          <span className="topbar-status-dot" />
+          {isAdmin ? "Admin workspace" : "Student workspace"}
+        </div>
 
-        {/* Sun / Moon theme switch */}
-        <button
-          type="button"
-          className={`theme-toggle ${
-            theme === "dark" ? "active" : ""
-          }`}
-          onClick={toggleTheme}
-          aria-label="Toggle dark and light mode"
-          title={theme === "dark" ? "Light mode" : "Dark mode"}
-        >
-          <span className="theme-switch-icon sun-icon">☀</span>
-          <span className="theme-switch-icon moon-icon">☾</span>
-          <span className="theme-switch-knob"></span>
-        </button>
-
-        {/* Profile dropdown */}
         <div className="profile-wrap" ref={boxRef}>
-
           <button
-            className="profile profile-btn"
+            type="button"
+            className="profile profile-btn refined-profile-btn"
             onClick={() => setOpen(!open)}
             aria-expanded={open}
             aria-label="Open profile menu"
           >
             <div className="avatar">
-              {user.name.charAt(0).toUpperCase()}
+              {user?.name?.charAt(0).toUpperCase() || "U"}
             </div>
 
             <div className="profile-text">
               <div className="profile-name">
-                {user.name}
+                {user?.name || "User"}
               </div>
 
               <div className="profile-mail">
-                {user.department
+                {user?.department
                   ? `${user.department} · `
                   : ""}
-                {user.role}
+                {isAdmin ? "Administrator" : "Student"}
               </div>
             </div>
 
@@ -191,26 +176,24 @@ function Topbar() {
             </span>
           </button>
 
-          {/* Dropdown menu */}
           {open && (
-            <div className="menu">
-
+            <div className="menu refined-menu">
               <div className="menu-head">
                 <div className="avatar big">
-                  {user.name.charAt(0).toUpperCase()}
+                  {user?.name?.charAt(0).toUpperCase() || "U"}
                 </div>
 
                 <div>
                   <div className="menu-name">
-                    {user.name}
+                    {user?.name}
                   </div>
 
                   <div className="menu-mail">
-                    {user.email}
+                    {user?.email}
                   </div>
 
                   <span className="tag">
-                    {isAdmin ? "Admin" : "Student"}
+                    {isAdmin ? "Placement Admin" : "NITW Student"}
                   </span>
                 </div>
               </div>
@@ -218,6 +201,7 @@ function Topbar() {
               <div className="menu-list">
                 {items.map((item) => (
                   <button
+                    type="button"
                     key={item.label}
                     className="menu-item"
                     onClick={() => go(item.path)}
@@ -234,31 +218,30 @@ function Topbar() {
                 ))}
               </div>
 
-              {/* Sign out */}
               <button
+                type="button"
                 className="menu-item menu-out"
                 onClick={() => {
                   setOpen(false);
                   setAskSignOut(true);
                 }}
               >
-                <span className="menu-icon">🚪</span>
+                <span className="menu-icon">↗</span>
 
                 <span>
                   <strong>Sign out</strong>
+                  <small>Sign out of your account</small>
                 </span>
               </button>
-
             </div>
           )}
         </div>
       </div>
 
-      {/* Sign out confirmation */}
       <ConfirmDialog
         open={askSignOut}
         icon="👋"
-        title={`Leaving so soon, ${user.name.split(" ")[0]}?`}
+        title={`Leaving so soon, ${user?.name?.split(" ")[0] || "there"}?`}
         message={
           isAdmin
             ? "You will need your email and password to get back into the admin area."
@@ -270,7 +253,6 @@ function Topbar() {
         onCancel={() => setAskSignOut(false)}
         onConfirm={handleSignOut}
       />
-
     </header>
   );
 }

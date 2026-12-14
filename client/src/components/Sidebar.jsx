@@ -6,29 +6,29 @@ import ConfirmDialog from "./ConfirmDialog";
 import "./sidebar.css";
 
 const STUDENT_LINKS = [
-  { to: "/dashboard", icon: "🏠", label: "Dashboard" },
-  { to: "/drives", icon: "💼", label: "Drives" },
-  { to: "/my-applications", icon: "📝", label: "My Applications" },
-  { to: "/deadlines", icon: "⏰", label: "Deadlines" },
+  { to: "/dashboard", icon: "⌂", label: "Dashboard" },
+  { to: "/drives", icon: "▣", label: "Explore Drives" },
+  { to: "/my-applications", icon: "▤", label: "My Applications" },
+  { to: "/deadlines", icon: "◷", label: "Deadlines" },
 ];
 
 const ADMIN_LINKS = [
-  { to: "/admin", icon: "📊", label: "Overview" },
-  { to: "/admin/students", icon: "🎓", label: "Students" },
-  { to: "/admin/applications", icon: "📋", label: "Applications" },
-  { to: "/admin/analytics", icon: "📈", label: "Analytics" },
-  { to: "/post-drive", icon: "➕", label: "Post Drive" },
+  { to: "/admin", icon: "▦", label: "Overview" },
+  { to: "/admin/students", icon: "♙", label: "Students" },
+  { to: "/admin/applications", icon: "▤", label: "Applications" },
+  { to: "/admin/analytics", icon: "▥", label: "Analytics" },
+  { to: "/post-drive", icon: "+", label: "Post Drive" },
 ];
 
 const GENERAL_LINKS = [
-  { to: "/account", icon: "⚙️", label: "Settings" },
-  { to: "/about", icon: "ℹ️", label: "About" },
+  { to: "/account", icon: "⚙", label: "Settings" },
+  { to: "/about", icon: "ⓘ", label: "About ApplyTrack" },
 ];
 
 function Sidebar({ open, onToggle, onNavigate }) {
   const user = getUser();
   const navigate = useNavigate();
-  const isAdmin = user.role === "admin";
+  const isAdmin = user?.role === "admin";
 
   const [askSignOut, setAskSignOut] = useState(false);
 
@@ -45,9 +45,13 @@ function Sidebar({ open, onToggle, onNavigate }) {
         onClick={onNavigate}
         title={open ? undefined : link.label}
         end={link.to === "/admin"}
+        className={({ isActive }) =>
+          `sidebar-link${isActive ? " active" : ""}`
+        }
       >
         <span className="nav-icon">{link.icon}</span>
         <span className="nav-text">{link.label}</span>
+        <span className="sidebar-link-indicator" />
       </NavLink>
     ));
   }
@@ -55,80 +59,85 @@ function Sidebar({ open, onToggle, onNavigate }) {
   return (
     <>
       <aside className={open ? "sidebar" : "sidebar mini"}>
-
-        {/* Sidebar header */}
         <div className="side-top">
           <div className="brand wordmark wordmark-small">
             <span className="wm-apply">Apply</span>
             <span className="wm-track">Track</span>
-            <span className="wm-dot"></span>
+            <span className="wm-dot" />
           </div>
 
-          {/* Sidebar arrow toggle */}
           <button
             className="side-toggle"
             onClick={onToggle}
-            title={
-              open
-                ? "Shrink menu (Cmd + B)"
-                : "Expand menu (Cmd + B)"
-            }
+            title={open ? "Collapse menu" : "Expand menu"}
             aria-label={open ? "Collapse sidebar" : "Expand sidebar"}
           >
             {open ? "«" : "»"}
           </button>
         </div>
 
-        {/* Main navigation */}
+        <div className="sidebar-context">
+          <span className="sidebar-context-dot" />
+          <span className="nav-text">
+            {isAdmin ? "PLACEMENT ADMIN" : "STUDENT WORKSPACE"}
+          </span>
+        </div>
+
         <div className="nav-label">
-          {isAdmin ? "ADMIN" : "MENU"}
+          {isAdmin ? "MANAGEMENT" : "WORKSPACE"}
         </div>
 
         <nav className="nav">
           {renderLinks(isAdmin ? ADMIN_LINKS : STUDENT_LINKS)}
         </nav>
 
-        {/* General navigation */}
-        <div className="nav-label">GENERAL</div>
+        <div className="sidebar-divider" />
+
+        <div className="nav-label">PREFERENCES</div>
 
         <nav className="nav">
           {renderLinks(GENERAL_LINKS)}
         </nav>
 
-        {/* User information */}
-        <div className="side-user">
-          <div className="avatar">
-            {user.name.charAt(0).toUpperCase()}
-          </div>
-
-          <div className="side-user-text">
-            <div className="side-user-name">
-              {user.name}
+        <div className="sidebar-bottom">
+          <div className="side-user">
+            <div className="avatar">
+              {user?.name?.charAt(0).toUpperCase() || "U"}
             </div>
 
-            <div className="side-user-role">
-              {user.department ? `${user.department} · ` : ""}
-              {user.role}
+            <div className="side-user-text">
+              <div className="side-user-name">
+                {user?.name || "User"}
+              </div>
+              <div className="side-user-role">
+                {user?.department
+                  ? `${user.department} · `
+                  : ""}
+                {user?.role || "student"}
+              </div>
             </div>
+
+            <button
+              className="side-out"
+              title="Sign out"
+              aria-label="Sign out"
+              onClick={() => setAskSignOut(true)}
+            >
+              ↗
+            </button>
           </div>
 
-          <button
-            className="side-out"
-            title="Sign out"
-            aria-label="Sign out"
-            onClick={() => setAskSignOut(true)}
-          >
-            ⎋
-          </button>
+          <div className="sidebar-version">
+            <span>ApplyTrack</span>
+            <span>Campus Placement Portal</span>
+          </div>
         </div>
-
       </aside>
 
-      {/* Sign out confirmation */}
       <ConfirmDialog
         open={askSignOut}
         icon="👋"
-        title={`Leaving so soon, ${user.name.split(" ")[0]}?`}
+        title={`Leaving so soon, ${user?.name?.split(" ")[0] || "there"}?`}
         message={
           isAdmin
             ? "You will need your email and password to get back into the admin area."

@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { request, sendJson } from "../../api/api";
@@ -25,6 +26,12 @@ const SECTIONS = [
     hint: "Password",
   },
   {
+    key: "appearance",
+    icon: "◐",
+    label: "Appearance",
+    hint: "Theme and display preferences",
+  },
+  {
     key: "data",
     icon: "🗂️",
     label: "My data",
@@ -38,7 +45,6 @@ const SECTIONS = [
   },
 ];
 
-// Makes the downloaded files
 function saveFile(name, text, type) {
   const link = document.createElement("a");
 
@@ -52,7 +58,6 @@ function saveFile(name, text, type) {
   URL.revokeObjectURL(link.href);
 }
 
-// Wraps a value safely for a spreadsheet cell
 function cell(value) {
   let text = String(value ?? "");
 
@@ -78,9 +83,7 @@ function Account() {
     ? params.get("tab")
     : "overview";
 
-  // =====================================
   // GENERAL ACCOUNT STATES
-  // =====================================
 
   const [data, setData] = useState(null);
 
@@ -94,9 +97,13 @@ function Account() {
 
   const [profilePw, setProfilePw] = useState("");
 
-  // =====================================
+  // APPEARANCE STATES
+
+  const [selectedTheme, setSelectedTheme] = useState(
+    () => localStorage.getItem("applytrack-theme") || "light"
+  );
+
   // ACADEMIC PROFILE STATES
-  // =====================================
 
   const [academicOptions, setAcademicOptions] = useState(null);
 
@@ -116,9 +123,7 @@ function Account() {
         : ""
     );
 
-  // =====================================
   // SECURITY STATES
-  // =====================================
 
   const [currentPw, setCurrentPw] = useState("");
   const [newPw, setNewPw] = useState("");
@@ -126,9 +131,7 @@ function Account() {
 
   const [show, setShow] = useState(false);
 
-  // =====================================
   // ACCOUNT DELETION STATES
-  // =====================================
 
   const [deleteWord, setDeleteWord] = useState("");
   const [deletePw, setDeletePw] = useState("");
@@ -136,9 +139,7 @@ function Account() {
   const [askDelete, setAskDelete] = useState(false);
   const [askSignOut, setAskSignOut] = useState(false);
 
-  // =====================================
   // LOAD USER PROFILE
-  // =====================================
 
   useEffect(() => {
     let cancelled = false;
@@ -159,9 +160,7 @@ function Account() {
           setUser(profile);
           setName(profile.name || "");
 
-          setProgrammeId(
-            profile.programmeId || ""
-          );
+          setProgrammeId(profile.programmeId || "");
 
           setExpectedGraduationYear(
             profile.expectedGraduationYear
@@ -169,7 +168,6 @@ function Account() {
               : ""
           );
         }
-
       } catch (err) {
         if (!cancelled) {
           setError(err.message);
@@ -188,9 +186,7 @@ function Account() {
     };
   }, [user._id]);
 
-  // =====================================
   // LOAD ACADEMIC CATALOGUE
-  // =====================================
 
   useEffect(() => {
     if (isAdmin) return;
@@ -209,7 +205,6 @@ function Account() {
         if (!cancelled) {
           setAcademicOptions(result);
         }
-
       } catch (err) {
         if (!cancelled) {
           setAcademicError(
@@ -230,9 +225,7 @@ function Account() {
     };
   }, [isAdmin]);
 
-  // =====================================
   // MATCH SAVED PROGRAMME TO DEGREE
-  // =====================================
 
   useEffect(() => {
     if (!academicOptions || !programmeId) return;
@@ -244,12 +237,9 @@ function Account() {
     if (savedProgramme) {
       setDegreeType(savedProgramme.degreeType);
     }
-
   }, [academicOptions, programmeId]);
 
-  // =====================================
   // DERIVE ACADEMIC INFORMATION
-  // =====================================
 
   const selectedProgramme =
     academicOptions?.programmes?.find(
@@ -278,9 +268,7 @@ function Account() {
       user.expectedGraduationYear
     );
 
-  // =====================================
   // HANDLE DEGREE CHANGE
-  // =====================================
 
   function handleDegreeChange(value) {
     setDegreeType(value);
@@ -293,9 +281,23 @@ function Account() {
     setProgrammeId(firstProgramme?.id || "");
   }
 
-  // =====================================
+  // CHANGE APPEARANCE THEME
+
+  function changeTheme(nextTheme) {
+    if (nextTheme !== "light" && nextTheme !== "dark") return;
+
+    setSelectedTheme(nextTheme);
+
+    localStorage.setItem("applytrack-theme", nextTheme);
+
+    window.dispatchEvent(
+      new CustomEvent("applytrack-theme-change", {
+        detail: nextTheme,
+      })
+    );
+  }
+
   // CLEAR MESSAGES WHEN CHANGING TABS
-  // =====================================
 
   useEffect(() => {
     setMessage("");
@@ -312,9 +314,7 @@ function Account() {
     setShow(false);
   }, [tab]);
 
-  // =====================================
   // COMMON SERVER ACTION
-  // =====================================
 
   async function run(action, success) {
     setMessage("");
@@ -326,18 +326,14 @@ function Account() {
       await action();
 
       setMessage(success);
-
     } catch (err) {
       setError(err.message);
-
     } finally {
       setBusy(false);
     }
   }
 
-  // =====================================
   // CHECK PROFILE CHANGES
-  // =====================================
 
   const academicChanged =
     !isAdmin &&
@@ -359,9 +355,7 @@ function Account() {
       Number.isInteger(Number(expectedGraduationYear))
     );
 
-  // =====================================
   // SAVE PROFILE
-  // =====================================
 
   function saveProfile(e) {
     e.preventDefault();
@@ -417,13 +411,10 @@ function Account() {
       );
 
       setProfilePw("");
-
     }, "Profile and academic information saved successfully.");
   }
 
-  // =====================================
   // PASSWORD VALIDATION
-  // =====================================
 
   const checks = [
     {
@@ -449,9 +440,7 @@ function Account() {
 
   const pwType = show ? "text" : "password";
 
-  // =====================================
   // CHANGE PASSWORD
-  // =====================================
 
   function changePassword(e) {
     e.preventDefault();
@@ -469,13 +458,10 @@ function Account() {
       setCurrentPw("");
       setNewPw("");
       setConfirmPw("");
-
     }, "Password changed. Use the new one next time you sign in.");
   }
 
-  // =====================================
   // DOWNLOAD CSV
-  // =====================================
 
   function downloadCsv() {
     const rows = [
@@ -498,9 +484,7 @@ function Account() {
     );
   }
 
-  // =====================================
   // DELETE ACCOUNT
-  // =====================================
 
   function deleteAccount() {
     setAskDelete(false);
@@ -519,55 +503,41 @@ function Account() {
       clearUser();
 
       navigate("/");
-
     }, "");
   }
 
-  // =====================================
   // SIGN OUT
-  // =====================================
 
   function signOut() {
     clearUser();
     navigate("/");
   }
 
-  // =====================================
   // ACCOUNT METADATA
-  // =====================================
 
   const since = user.createdAt
     ? new Date(user.createdAt).toLocaleDateString()
     : "Not available";
 
-  // =====================================
   // MAIN UI
-  // =====================================
 
   return (
     <div className="st">
 
-      {/* =================================
-          PROFILE BANNER
-          ================================= */}
+      {/* PROFILE BANNER */}
 
       <header className="st-banner">
-
         <div className="st-avatar">
           {user.name.charAt(0).toUpperCase()}
         </div>
 
         <div className="st-who">
-
           <h1>{user.name}</h1>
 
           <p>{user.email}</p>
 
           <div className="st-chips">
-
-            <span>
-              {isAdmin ? "Admin" : "Student"}
-            </span>
+            <span>{isAdmin ? "Admin" : "Student"}</span>
 
             {user.department && (
               <span>{user.department}</span>
@@ -582,17 +552,11 @@ function Account() {
             )}
 
             {!isAdmin && user.expectedGraduationYear && (
-              <span>
-                Batch {user.expectedGraduationYear}
-              </span>
+              <span>Batch {user.expectedGraduationYear}</span>
             )}
 
-            <span>
-              Member since: {since}
-            </span>
-
+            <span>Member since: {since}</span>
           </div>
-
         </div>
 
         <button
@@ -601,19 +565,14 @@ function Account() {
         >
           Sign out
         </button>
-
       </header>
 
       <div className="st-body">
 
-        {/* =================================
-            ACCOUNT NAVIGATION
-            ================================= */}
+        {/* ACCOUNT NAVIGATION */}
 
         <nav className="st-menu">
-
           {SECTIONS.map((section) => (
-
             <button
               key={section.key}
               className={`st-item ${
@@ -625,7 +584,6 @@ function Account() {
                 setParams({ tab: section.key })
               }
             >
-
               <span className="st-icon">
                 {section.icon}
               </span>
@@ -634,16 +592,11 @@ function Account() {
                 <strong>{section.label}</strong>
                 <small>{section.hint}</small>
               </span>
-
             </button>
-
           ))}
-
         </nav>
 
-        {/* =================================
-            ACCOUNT CONTENT
-            ================================= */}
+        {/* ACCOUNT CONTENT */}
 
         <section className="st-panel" key={tab}>
 
@@ -659,19 +612,14 @@ function Account() {
             </div>
           )}
 
-          {/* =================================
-              OVERVIEW
-              ================================= */}
+          {/* OVERVIEW */}
 
           {tab === "overview" && (
             <>
-
               <h2>Overview</h2>
 
               {!isAdmin && data && (
-
                 <div className="st-stats">
-
                   {[
                     "total",
                     "Applied",
@@ -679,7 +627,6 @@ function Account() {
                     "Offer",
                     "Rejected",
                   ].map((key) => (
-
                     <div key={key}>
                       <strong>{data.counts[key]}</strong>
 
@@ -687,11 +634,8 @@ function Account() {
                         {key === "total" ? "Total" : key}
                       </span>
                     </div>
-
                   ))}
-
                 </div>
-
               )}
 
               {!isAdmin && !academicProfileComplete && (
@@ -699,6 +643,7 @@ function Account() {
                   Your academic profile is incomplete.
                   Complete your degree and graduation details
                   to receive eligible placement opportunities.
+
                   <button
                     type="button"
                     onClick={() =>
@@ -713,7 +658,6 @@ function Account() {
               <h3>Quick actions</h3>
 
               <div className="st-actions">
-
                 <button
                   onClick={() =>
                     setParams({ tab: "profile" })
@@ -749,24 +693,117 @@ function Account() {
                     ? "➕ Post a drive"
                     : "⏰ Check deadlines"}
                 </button>
-
               </div>
 
               <p className="st-note">
                 Tip: press Cmd + B to shrink or expand the left menu.
               </p>
-
             </>
           )}
 
-          {/* =================================
-              PROFILE
-              ================================= */}
+          {/* APPEARANCE */}
+
+          {tab === "appearance" && (
+            <div className="appearance-settings">
+              <div className="appearance-heading">
+                <div>
+                  <span className="appearance-eyebrow">
+                    PERSONALISATION
+                  </span>
+
+                  <h2>Appearance</h2>
+
+                  <p>
+                    Make ApplyTrack feel comfortable for your
+                    workspace. Choose the theme you prefer.
+                  </p>
+                </div>
+
+                <span className="appearance-heading-icon">◐</span>
+              </div>
+
+              <div className="appearance-section">
+                <h3>Colour theme</h3>
+
+                <p>
+                  Your selection is saved automatically and
+                  applies throughout the application.
+                </p>
+
+                <div className="appearance-options">
+
+                  <button
+                    type="button"
+                    className={`appearance-option ${
+                      selectedTheme === "light" ? "selected" : ""
+                    }`}
+                    onClick={() => changeTheme("light")}
+                    aria-pressed={selectedTheme === "light"}
+                  >
+                    <div className="appearance-preview light-preview">
+                      <div className="preview-sidebar" />
+                      <div className="preview-content">
+                        <span />
+                        <span />
+                        <span />
+                      </div>
+                    </div>
+
+                    <div className="appearance-option-info">
+                      <div>
+                        <strong>Light mode</strong>
+                        <small>Bright, clean and minimal</small>
+                      </div>
+
+                      {selectedTheme === "light" && (
+                        <span className="appearance-check">✓</span>
+                      )}
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`appearance-option ${
+                      selectedTheme === "dark" ? "selected" : ""
+                    }`}
+                    onClick={() => changeTheme("dark")}
+                    aria-pressed={selectedTheme === "dark"}
+                  >
+                    <div className="appearance-preview dark-preview">
+                      <div className="preview-sidebar" />
+                      <div className="preview-content">
+                        <span />
+                        <span />
+                        <span />
+                      </div>
+                    </div>
+
+                    <div className="appearance-option-info">
+                      <div>
+                        <strong>Dark mode</strong>
+                        <small>Easy on the eyes in low light</small>
+                      </div>
+
+                      {selectedTheme === "dark" && (
+                        <span className="appearance-check">✓</span>
+                      )}
+                    </div>
+                  </button>
+
+                </div>
+              </div>
+
+              <div className="appearance-note">
+                <span>✓</span>
+                Your appearance preference is stored on this device.
+              </div>
+            </div>
+          )}
+
+          {/* PROFILE */}
 
           {tab === "profile" && (
-
             <form onSubmit={saveProfile}>
-
               <h2>Profile</h2>
 
               <p>
@@ -785,13 +822,9 @@ function Account() {
               {profileLoading ? (
                 <p>Loading profile...</p>
               ) : (
-
                 <div className="st-grid">
 
-                  {/* FULL NAME */}
-
                   <div className="f">
-
                     <label>Full name</label>
 
                     <input
@@ -801,28 +834,19 @@ function Account() {
                       }
                       required
                     />
-
                   </div>
 
-                  {/* EMAIL */}
-
                   <div className="f">
-
                     <label>College email (locked)</label>
 
                     <input
                       value={user.email}
                       disabled
                     />
-
                   </div>
 
-                  {/* STUDENT ACADEMIC INFORMATION */}
-
                   {!isAdmin && (
-
                     <>
-
                       {academicLoading && (
                         <p>
                           Loading NIT Warangal academic programmes...
@@ -836,13 +860,8 @@ function Account() {
                       )}
 
                       {academicOptions && (
-
                         <>
-
-                          {/* DEGREE */}
-
                           <div className="f">
-
                             <label>Degree</label>
 
                             <select
@@ -852,32 +871,24 @@ function Account() {
                               }
                               required
                             >
-
                               <option value="" disabled>
                                 Select degree
                               </option>
 
                               {academicOptions.degreeTypes.map(
                                 (degree) => (
-
                                   <option
                                     key={degree.value}
                                     value={degree.value}
                                   >
                                     {degree.value}
                                   </option>
-
                                 )
                               )}
-
                             </select>
-
                           </div>
 
-                          {/* PROGRAMME */}
-
                           <div className="f">
-
                             <label>Programme / Specialisation</label>
 
                             <select
@@ -888,14 +899,12 @@ function Account() {
                               required
                               disabled={!degreeType}
                             >
-
                               <option value="" disabled>
                                 Select programme
                               </option>
 
                               {availableProgrammes.map(
                                 (programme) => (
-
                                   <option
                                     key={programme.id}
                                     value={programme.id}
@@ -905,18 +914,12 @@ function Account() {
                                       ? ` — ${programme.specialisation}`
                                       : ""}
                                   </option>
-
                                 )
                               )}
-
                             </select>
-
                           </div>
 
-                          {/* AUTOMATIC DEPARTMENT */}
-
                           <div className="f">
-
                             <label>Academic department</label>
 
                             <input
@@ -928,56 +931,35 @@ function Account() {
                               readOnly
                               placeholder="Automatically determined"
                             />
-
                           </div>
 
-                          {/* GRADUATION YEAR */}
-
                           <div className="f">
-
                             <label>Expected graduation year</label>
 
                             <select
                               value={expectedGraduationYear}
                               onChange={(e) =>
-                                setExpectedGraduationYear(
-                                  e.target.value
-                                )
+                                setExpectedGraduationYear(e.target.value)
                               }
                               required
                             >
-
                               <option value="" disabled>
                                 Select graduation year
                               </option>
 
                               {graduationYears.map((year) => (
-
-                                <option
-                                  key={year}
-                                  value={year}
-                                >
+                                <option key={year} value={year}>
                                   {year}
                                 </option>
-
                               ))}
-
                             </select>
-
                           </div>
-
                         </>
-
                       )}
-
                     </>
-
                   )}
 
-                  {/* CURRENT PASSWORD */}
-
                   <div className="f">
-
                     <label>Current password</label>
 
                     <input
@@ -988,11 +970,9 @@ function Account() {
                       }
                       required
                     />
-
                   </div>
 
                 </div>
-
               )}
 
               {!isAdmin && academicChanged && (
@@ -1017,19 +997,13 @@ function Account() {
               >
                 {busy ? "Saving..." : "Save changes"}
               </button>
-
             </form>
-
           )}
 
-          {/* =================================
-              SECURITY
-              ================================= */}
+          {/* SECURITY */}
 
           {tab === "security" && (
-
             <form onSubmit={changePassword}>
-
               <h2>Security</h2>
 
               <p>
@@ -1037,9 +1011,7 @@ function Account() {
               </p>
 
               <div className="st-narrow">
-
                 <div className="f">
-
                   <label>Current password</label>
 
                   <input
@@ -1049,11 +1021,9 @@ function Account() {
                       setCurrentPw(e.target.value)
                     }
                   />
-
                 </div>
 
                 <div className="f">
-
                   <label>New password</label>
 
                   <input
@@ -1063,7 +1033,6 @@ function Account() {
                       setNewPw(e.target.value)
                     }
                   />
-
                 </div>
 
                 <div className={`st-meter s${strength}`}>
@@ -1074,7 +1043,6 @@ function Account() {
                 </div>
 
                 <div className="f">
-
                   <label>Confirm new password</label>
 
                   <input
@@ -1084,11 +1052,9 @@ function Account() {
                       setConfirmPw(e.target.value)
                     }
                   />
-
                 </div>
 
                 <label className="st-show">
-
                   <input
                     type="checkbox"
                     checked={show}
@@ -1096,22 +1062,17 @@ function Account() {
                   />
 
                   Show passwords
-
                 </label>
 
                 <ul className="st-checks">
-
                   {checks.map((check) => (
-
                     <li
                       key={check.text}
                       className={check.ok ? "ok" : ""}
                     >
                       {check.ok ? "✓" : "○"} {check.text}
                     </li>
-
                   ))}
-
                 </ul>
 
                 <button
@@ -1124,21 +1085,14 @@ function Account() {
                 >
                   Change password
                 </button>
-
               </div>
-
             </form>
-
           )}
 
-          {/* =================================
-              MY DATA
-              ================================= */}
+          {/* MY DATA */}
 
           {tab === "data" && (
-
             <>
-
               <h2>My data</h2>
 
               <p>
@@ -1149,19 +1103,13 @@ function Account() {
               {!data && !error && <p>Loading...</p>}
 
               {data && !isAdmin && (
-
                 data.applications.length === 0 ? (
-
                   <p className="st-note">
                     No applications yet.
                   </p>
-
                 ) : (
-
                   <div className="st-table">
-
                     <table>
-
                       <thead>
                         <tr>
                           <th>Company</th>
@@ -1171,11 +1119,8 @@ function Account() {
                       </thead>
 
                       <tbody>
-
                         {data.applications.map((application) => (
-
                           <tr key={application._id}>
-
                             <td>
                               {application.drive?.companyName || "Removed drive"}
                             </td>
@@ -1191,25 +1136,16 @@ function Account() {
                                 {application.status}
                               </span>
                             </td>
-
                           </tr>
-
                         ))}
-
                       </tbody>
-
                     </table>
-
                   </div>
-
                 )
-
               )}
 
               {data && (
-
                 <div className="st-row">
-
                   <button
                     onClick={() =>
                       saveFile(
@@ -1223,27 +1159,18 @@ function Account() {
                   </button>
 
                   {!isAdmin && data.applications.length > 0 && (
-
                     <button onClick={downloadCsv}>
                       Download for Excel (CSV)
                     </button>
-
                   )}
-
                 </div>
-
               )}
-
             </>
-
           )}
 
-          {/* =================================
-              DANGER ZONE
-              ================================= */}
+          {/* DANGER ZONE */}
 
           {tab === "danger" && (
-
             <form
               className="st-danger"
               onSubmit={(e) => {
@@ -1251,21 +1178,16 @@ function Account() {
                 setAskDelete(true);
               }}
             >
-
               <h2>Delete account</h2>
 
               <p>
                 This permanently removes your account
-                {isAdmin
-                  ? ""
-                  : " and all your applications"}.
+                {isAdmin ? "" : " and all your applications"}.
                 It cannot be undone.
               </p>
 
               <div className="st-narrow">
-
                 <div className="f">
-
                   <label>Type DELETE to continue</label>
 
                   <input
@@ -1274,11 +1196,9 @@ function Account() {
                       setDeleteWord(e.target.value)
                     }
                   />
-
                 </div>
 
                 <div className="f">
-
                   <label>Your password</label>
 
                   <input
@@ -1288,7 +1208,6 @@ function Account() {
                       setDeletePw(e.target.value)
                     }
                   />
-
                 </div>
 
                 <button
@@ -1302,20 +1221,14 @@ function Account() {
                 >
                   Delete my account
                 </button>
-
               </div>
-
             </form>
-
           )}
 
         </section>
-
       </div>
 
-      {/* =================================
-          DELETE CONFIRMATION
-          ================================= */}
+      {/* DELETE CONFIRMATION */}
 
       <ConfirmDialog
         open={askDelete}
@@ -1329,9 +1242,7 @@ function Account() {
         onConfirm={deleteAccount}
       />
 
-      {/* =================================
-          SIGN OUT CONFIRMATION
-          ================================= */}
+      {/* SIGN OUT CONFIRMATION */}
 
       <ConfirmDialog
         open={askSignOut}

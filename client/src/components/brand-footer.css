@@ -1,0 +1,196 @@
+
+/* =========================================
+   APPLYTRACK BRAND FOOTER
+========================================= */
+
+.brand-footer {
+  margin: 42px 0 0;
+  padding: 34px 38px 20px;
+  background: #111d36;
+  color: #ffffff;
+  border-radius: 22px;
+  overflow: hidden;
+  position: relative;
+}
+
+.brand-footer::before {
+  content: "";
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  right: -90px;
+  top: -150px;
+  border-radius: 50%;
+  background: rgba(91, 211, 174, 0.09);
+  pointer-events: none;
+}
+
+.brand-footer-main {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr;
+  gap: 42px;
+  position: relative;
+  z-index: 1;
+}
+
+.brand-footer-logo {
+  display: flex;
+  align-items: baseline;
+  font-size: 27px;
+  font-weight: 850;
+  letter-spacing: -1.4px;
+}
+
+.brand-footer-logo span:first-child {
+  color: #ffffff;
+}
+
+.brand-footer-logo span:nth-child(2) {
+  color: #83aaff;
+}
+
+.brand-footer-dot {
+  color: #5bd3ae;
+}
+
+.brand-footer-about h2 {
+  margin: 22px 0 10px;
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+  line-height: 1.3;
+}
+
+.brand-footer-about p,
+.brand-footer-social p {
+  max-width: 390px;
+  color: #aebbd0;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.brand-footer-links,
+.brand-footer-social {
+  padding-top: 7px;
+}
+
+.brand-footer-links h3,
+.brand-footer-social h3 {
+  margin: 0 0 19px;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.3px;
+}
+
+.brand-footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+.brand-footer-links h3 {
+  margin-bottom: 6px;
+}
+
+.brand-footer-links a {
+  color: #aebbd0;
+  text-decoration: none;
+  font-size: 13px;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.brand-footer-links a:hover {
+  color: #5bd3ae;
+  transform: translateX(4px);
+}
+
+.brand-social-icons {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brand-social-icons a {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 800;
+  transition: all 0.2s ease;
+}
+
+.brand-social-icons a:hover {
+  background: #5bd3ae;
+  border-color: #5bd3ae;
+  color: #102039;
+  transform: translateY(-3px);
+}
+
+.brand-social-placeholder {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.brand-footer-social p {
+  margin-top: 17px;
+  font-size: 12px;
+}
+
+.brand-footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-top: 35px;
+  padding-top: 17px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  color: #8999b2;
+  font-size: 11px;
+}
+
+/* DARK MODE */
+:root[data-theme="dark"] .brand-footer {
+  background: #0b1428;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .brand-footer-main {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+
+  .brand-footer-about {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .brand-footer {
+    padding: 27px 22px 18px;
+    margin-top: 28px;
+    border-radius: 17px;
+  }
+
+  .brand-footer-main {
+    grid-template-columns: 1fr;
+    gap: 27px;
+  }
+
+  .brand-footer-about {
+    grid-column: auto;
+  }
+
+  .brand-footer-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+}

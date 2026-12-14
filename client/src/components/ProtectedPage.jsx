@@ -3,13 +3,12 @@ import { useState, useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
+import BrandFooter from "./BrandFooter";
 import { getUser } from "../utils/user";
 
-// Shows the sidebar and top bar plus a page, but only for signed-in users.
 function ProtectedPage({ children, role }) {
   const user = getUser();
 
-  // Remember the selected theme across pages and sessions.
   const [theme, setTheme] = useState(() => {
     return localStorage.getItem("applytrack-theme") || "light";
   });
@@ -20,13 +19,30 @@ function ProtectedPage({ children, role }) {
     localStorage.setItem("applytrack-theme", theme);
   }, [theme]);
 
-  function toggleTheme() {
-    setTheme((current) =>
-      current === "light" ? "dark" : "light"
-    );
-  }
+  // Listen for theme changes made from Account Settings.
+  useEffect(() => {
+    function handleThemeChange(event) {
+      const nextTheme = event.detail;
 
-  // true = full menu, false = slim icon bar (hidden on phones).
+      if (nextTheme === "light" || nextTheme === "dark") {
+        setTheme(nextTheme);
+      }
+    }
+
+    window.addEventListener(
+      "applytrack-theme-change",
+      handleThemeChange
+    );
+
+    return () => {
+      window.removeEventListener(
+        "applytrack-theme-change",
+        handleThemeChange
+      );
+    };
+  }, []);
+
+  // Sidebar state.
   const [open, setOpen] = useState(() => {
     if (window.innerWidth <= 800) return false;
     return localStorage.getItem("sidebarOpen") !== "false";
@@ -34,12 +50,13 @@ function ProtectedPage({ children, role }) {
 
   function change(next) {
     setOpen(next);
+
     if (window.innerWidth > 800) {
       localStorage.setItem("sidebarOpen", String(next));
     }
   }
 
-  // Cmd + B opens or closes the menu.
+  // Keyboard shortcuts.
   useEffect(() => {
     function onKey(e) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "b") {
@@ -59,7 +76,6 @@ function ProtectedPage({ children, role }) {
     };
   }, [open]);
 
-  // On phones, close the menu after choosing a page.
   function closeOnMobile() {
     if (window.innerWidth <= 800) {
       change(false);
@@ -95,11 +111,11 @@ function ProtectedPage({ children, role }) {
         <Topbar
           sidebarOpen={open}
           onToggle={() => change(!open)}
-          theme={theme}
-          onThemeToggle={toggleTheme}
         />
 
         <main className="main">{children}</main>
+
+        <BrandFooter />
       </div>
     </div>
   );
