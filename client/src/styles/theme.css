@@ -10317,3 +10317,775 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* =========================================
+   ADMIN APPLICATIONS — FINAL THEME POLISH
+   ========================================= */
+
+.admin-applications-page {
+  width: 100%;
+  min-width: 0;
+  animation: applicationsPageEnter 0.35s ease both;
+}
+
+@keyframes applicationsPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* HEADER */
+
+.admin-applications-page .applications-heading {
+  margin-bottom: 27px;
+}
+
+.admin-applications-page .applications-heading h1 {
+  color: var(--text);
+  font-size: clamp(26px, 3vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+.admin-applications-page .applications-heading p {
+  color: var(--text-2);
+  line-height: 1.6;
+}
+
+.admin-applications-page .applications-refresh {
+  padding: 10px 17px;
+  min-height: 42px;
+  border-radius: 11px;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+.admin-applications-page .applications-refresh:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--primary);
+  transform: translateY(-2px);
+}
+
+/* SUMMARY CARDS */
+
+.admin-applications-page .applications-summary {
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.admin-applications-page .applications-stat-card {
+  position: relative;
+  overflow: hidden;
+  padding: 20px;
+  border-radius: 17px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+  text-align: left;
+}
+
+.admin-applications-page .applications-stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--accent);
+}
+
+.admin-applications-page .applications-stat-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-light);
+  box-shadow: var(--shadow);
+}
+
+.admin-applications-page .applications-stat-card.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--primary-soft);
+}
+
+.admin-applications-page .applications-stat-top span:first-child {
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.admin-applications-page .applications-stat-icon {
+  width: 39px;
+  height: 39px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.admin-applications-page .applications-stat-card strong {
+  margin-top: 14px;
+  color: var(--text);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+}
+
+.admin-applications-page .applications-stat-card small {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* SEARCH AND FILTERS */
+
+.admin-applications-page .applications-toolbar {
+  align-items: flex-end;
+  gap: 14px;
+  padding: 18px;
+  margin-bottom: 22px;
+  border-radius: 17px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-applications-page .applications-search {
+  min-height: 46px;
+  border-radius: 11px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-applications-page .applications-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.admin-applications-page .applications-search > span {
+  color: var(--accent);
+}
+
+.admin-applications-page .applications-search input {
+  font-size: 12px;
+}
+
+.admin-applications-page .applications-search button {
+  padding: 10px 18px;
+  border-radius: 9px;
+  font-weight: 700;
+}
+
+.admin-applications-page .applications-filter {
+  width: 175px;
+  gap: 7px;
+}
+
+.admin-applications-page .applications-filter label {
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.admin-applications-page .applications-filter select {
+  min-height: 43px;
+  padding: 10px 12px;
+  margin: 0;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.admin-applications-page .applications-filter select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+  outline: none;
+}
+
+/* APPLICATION TABLE */
+
+.admin-applications-page .applications-table-section {
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-applications-page .applications-table-heading {
+  padding: 22px 23px;
+}
+
+.admin-applications-page .applications-table-heading h2 {
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.admin-applications-page .applications-table-heading p {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.admin-applications-page .applications-page-label {
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid transparent;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.admin-applications-page .applications-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.admin-applications-page .applications-table {
+  width: 100%;
+  min-width: 780px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.admin-applications-page .applications-table thead {
+  background: var(--surface);
+}
+
+.admin-applications-page .applications-table th {
+  padding: 15px 17px;
+  color: var(--muted);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-applications-page .applications-table td {
+  padding: 15px 17px;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.admin-applications-page .applications-table tbody tr {
+  transition: background 0.18s ease;
+}
+
+.admin-applications-page .applications-table tbody tr:hover {
+  background: var(--primary-soft);
+}
+
+.admin-applications-page .applications-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* STUDENT AND COMPANY CELLS */
+
+.admin-applications-page .application-student {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 190px;
+}
+
+.admin-applications-page .application-student > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.admin-applications-page .application-student strong,
+.admin-applications-page .application-company strong {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.admin-applications-page .application-student small,
+.admin-applications-page .application-company small {
+  color: var(--muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.admin-applications-page .application-avatar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--highlight));
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.admin-applications-page .application-avatar.large {
+  width: 55px;
+  height: 55px;
+  font-size: 21px;
+}
+
+.admin-applications-page .application-company {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 150px;
+}
+
+.admin-applications-page .application-department {
+  display: inline-flex;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+/* STATUS LABELS */
+
+.admin-applications-page .application-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.admin-applications-page .application-status.applied {
+  color: var(--info);
+  background: rgba(59, 111, 158, 0.13);
+}
+
+.admin-applications-page .application-status.interview {
+  color: var(--warning);
+  background: rgba(183, 121, 31, 0.13);
+}
+
+.admin-applications-page .application-status.offer {
+  color: var(--success);
+  background: rgba(33, 132, 91, 0.13);
+}
+
+.admin-applications-page .application-status.rejected {
+  color: var(--danger);
+  background: rgba(198, 76, 76, 0.13);
+}
+
+/* VIEW DETAILS */
+
+.admin-applications-page .application-details-button {
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid transparent;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+  box-shadow: none;
+  transition: all 0.2s ease;
+}
+
+.admin-applications-page .application-details-button:hover {
+  background: var(--card);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+  box-shadow: none;
+}
+
+/* PAGINATION */
+
+.admin-applications-page .applications-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.admin-applications-page .applications-pagination span {
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.admin-applications-page .applications-pagination button {
+  padding: 9px 15px;
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 750;
+  box-shadow: none;
+}
+
+.admin-applications-page .applications-pagination button:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--primary);
+  box-shadow: none;
+}
+
+.admin-applications-page .applications-pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* EMPTY STATE */
+
+.admin-applications-page .applications-empty {
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.admin-applications-page .applications-empty h3 {
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.admin-applications-page .applications-empty p {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.admin-applications-page .applications-empty button {
+  margin-top: 12px;
+  border-radius: 9px;
+}
+
+/* DETAIL PANEL BACKDROP */
+
+.admin-applications-page .application-detail-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  justify-content: flex-end;
+  align-items: stretch;
+  padding: 0;
+  background: rgba(9, 16, 28, 0.58);
+  backdrop-filter: blur(7px);
+  animation: applicationBackdropIn 0.2s ease;
+}
+
+@keyframes applicationBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* DETAIL PANEL */
+
+.admin-applications-page .application-detail-panel {
+  width: min(650px, 100%);
+  height: 100%;
+  overflow-y: auto;
+  padding: 29px;
+  background: var(--surface);
+  color: var(--text);
+  border-left: 1px solid var(--border);
+  box-shadow: -20px 0 60px rgba(0, 0, 0, 0.17);
+  animation: applicationPanelIn 0.25s ease;
+}
+
+@keyframes applicationPanelIn {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.admin-applications-page .application-detail-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  padding-bottom: 19px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-applications-page .application-detail-heading h2 {
+  margin: 6px 0 0;
+  color: var(--text);
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.admin-applications-page .application-detail-close {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-size: 22px;
+  box-shadow: none;
+  transition: all 0.2s ease;
+}
+
+.admin-applications-page .application-detail-close:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+  transform: rotate(4deg);
+  box-shadow: none;
+}
+
+/* DETAIL BLOCKS */
+
+.admin-applications-page .application-detail-block {
+  padding: 19px;
+  margin-bottom: 17px;
+  border-radius: 15px;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.admin-applications-page .application-detail-block h3 {
+  margin: 0 0 15px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.admin-applications-page .application-detail-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.admin-applications-page .application-detail-identity > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.admin-applications-page .application-detail-identity strong {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.admin-applications-page .application-detail-identity span {
+  color: var(--text-2);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* COMPANY DETAILS GRID */
+
+.admin-applications-page .application-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-applications-page .application-detail-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.admin-applications-page .application-detail-grid span {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.admin-applications-page .application-detail-grid strong {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+/* STATUS EDITOR */
+
+.admin-applications-page .application-current-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 17px;
+}
+
+.admin-applications-page .application-current-status > span:first-child {
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-applications-page .application-status-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.admin-applications-page #admin-application-status {
+  width: 100%;
+  min-height: 43px;
+  margin: 0 0 13px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.admin-applications-page #admin-application-status:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+  outline: none;
+}
+
+.admin-applications-page .application-save-status {
+  width: 100%;
+  min-height: 43px;
+  border-radius: 10px;
+  font-weight: 750;
+}
+
+.admin-applications-page .application-save-status:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* STUDENT NOTES */
+
+.admin-applications-page .application-student-notes {
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* DARK MODE */
+
+:root[data-theme="dark"] .admin-applications-page .applications-stat-card::before {
+  background: var(--accent);
+}
+
+:root[data-theme="dark"] .admin-applications-page .applications-table tbody tr:hover {
+  background: rgba(132, 210, 11, 0.055);
+}
+
+:root[data-theme="dark"] .admin-applications-page .application-avatar {
+  background: linear-gradient(135deg, #84D20B, #A6D957);
+  color: #111;
+}
+
+:root[data-theme="dark"] .admin-applications-page .applications-stat-card.selected {
+  box-shadow: 0 0 0 2px rgba(132, 210, 11, 0.15);
+}
+
+:root[data-theme="dark"] .admin-applications-page .applications-search:focus-within,
+:root[data-theme="dark"] .admin-applications-page .applications-filter select:focus,
+:root[data-theme="dark"] .admin-applications-page #admin-application-status:focus {
+  box-shadow: 0 0 0 3px rgba(132, 210, 11, 0.12);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 950px) {
+  .admin-applications-page .applications-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .admin-applications-page .applications-search {
+    flex-basis: 100%;
+  }
+
+  .admin-applications-page .applications-filter {
+    flex: 1;
+    width: auto;
+  }
+}
+
+@media (max-width: 650px) {
+  .admin-applications-page .applications-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-applications-page .applications-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-applications-page .applications-filter {
+    flex-basis: 100%;
+  }
+
+  .admin-applications-page .application-detail-panel {
+    padding: 22px 15px;
+  }
+}
+
+@media (max-width: 420px) {
+  .admin-applications-page .applications-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-applications-page .application-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-applications-page .applications-pagination {
+    gap: 9px;
+  }
+
+  .admin-applications-page .applications-pagination button {
+    padding: 8px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-applications-page,
+  .admin-applications-page * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
