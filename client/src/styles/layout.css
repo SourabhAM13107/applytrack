@@ -2040,3 +2040,25 @@ body {
     box-sizing: border-box;
   }
 }
+
+/* Short vertical separator beside ApplyTrack logo */
+
+@media (min-width: 801px) {
+  .app-layout .topbar-brand-section {
+    position: relative;
+    border-right: none !important;
+  }
+
+  .app-layout .topbar-brand-section::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+
+    width: 1px;
+    height: 48px;
+
+    background: var(--border);
+  }
+}
