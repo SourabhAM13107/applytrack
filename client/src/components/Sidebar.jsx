@@ -59,14 +59,10 @@ function Sidebar({ open, onToggle, onNavigate }) {
   return (
     <>
       <aside className={open ? "sidebar" : "sidebar mini"}>
+
+        {/* SIDEBAR HEADER — HAMBURGER ONLY */}
         <div className="sidebar-sticky-header">
           <div className="side-top">
-            <div className="brand wordmark wordmark-small">
-              <span className="wm-apply">Apply</span>
-              <span className="wm-track">Track</span>
-              <span className="wm-dot" />
-            </div>
-
             <button
               className="side-toggle"
               onClick={onToggle}
@@ -85,6 +81,7 @@ function Sidebar({ open, onToggle, onNavigate }) {
           </div>
         </div>
 
+        {/* MAIN NAVIGATION */}
         <div className="sidebar-navigation">
           <div className="nav-label">
             {isAdmin ? "MANAGEMENT" : "WORKSPACE"}
@@ -102,7 +99,7 @@ function Sidebar({ open, onToggle, onNavigate }) {
             {renderLinks(GENERAL_LINKS)}
           </nav>
 
-          {/* PROFILE — immediately below About ApplyTrack */}
+          {/* PROFILE BELOW ABOUT APPLYTRACK */}
           <div className="sidebar-bottom">
             <div className="side-user">
               <div className="avatar">
