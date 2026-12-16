@@ -101,39 +101,41 @@ function Sidebar({ open, onToggle, onNavigate }) {
           <nav className="nav">
             {renderLinks(GENERAL_LINKS)}
           </nav>
-        </div>
 
-        <div className="sidebar-bottom">
-          <div className="side-user">
-            <div className="avatar">
-              {user?.name?.charAt(0).toUpperCase() || "U"}
+          {/* PROFILE — immediately below About ApplyTrack */}
+          <div className="sidebar-bottom">
+            <div className="side-user">
+              <div className="avatar">
+                {user?.name?.charAt(0).toUpperCase() || "U"}
+              </div>
+
+              <div className="side-user-text">
+                <div className="side-user-name">
+                  {user?.name || "User"}
+                </div>
+
+                <div className="side-user-role">
+                  {user?.department
+                    ? `${user.department} · `
+                    : ""}
+                  {user?.role || "student"}
+                </div>
+              </div>
+
+              <button
+                className="side-out"
+                title="Sign out"
+                aria-label="Sign out"
+                onClick={() => setAskSignOut(true)}
+              >
+                ↗
+              </button>
             </div>
 
-            <div className="side-user-text">
-              <div className="side-user-name">
-                {user?.name || "User"}
-              </div>
-              <div className="side-user-role">
-                {user?.department
-                  ? `${user.department} · `
-                  : ""}
-                {user?.role || "student"}
-              </div>
+            <div className="sidebar-version">
+              <span>ApplyTrack</span>
+              <span>Campus Placement Portal</span>
             </div>
-
-            <button
-              className="side-out"
-              title="Sign out"
-              aria-label="Sign out"
-              onClick={() => setAskSignOut(true)}
-            >
-              ↗
-            </button>
-          </div>
-
-          <div className="sidebar-version">
-            <span>ApplyTrack</span>
-            <span>Campus Placement Portal</span>
           </div>
         </div>
       </aside>
@@ -141,7 +143,9 @@ function Sidebar({ open, onToggle, onNavigate }) {
       <ConfirmDialog
         open={askSignOut}
         icon="👋"
-        title={`Leaving so soon, ${user?.name?.split(" ")[0] || "there"}?`}
+        title={`Leaving so soon, ${
+          user?.name?.split(" ")[0] || "there"
+        }?`}
         message={
           isAdmin
             ? "You will need your email and password to get back into the admin area."
