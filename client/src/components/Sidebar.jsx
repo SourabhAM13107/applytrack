@@ -50,7 +50,9 @@ function Sidebar({ open, onToggle, onNavigate }) {
         }
       >
         <span className="nav-icon">{link.icon}</span>
+
         <span className="nav-text">{link.label}</span>
+
         <span className="sidebar-link-indicator" />
       </NavLink>
     ));
@@ -60,53 +62,64 @@ function Sidebar({ open, onToggle, onNavigate }) {
     <>
       <aside className={open ? "sidebar" : "sidebar mini"}>
 
-        {/* SIDEBAR HEADER — HAMBURGER ONLY */}
+        {/* WORKSPACE HEADER WITH HAMBURGER */}
         <div className="sidebar-sticky-header">
-          <div className="side-top">
-            <button
-              className="side-toggle"
-              onClick={onToggle}
-              title={open ? "Collapse menu" : "Expand menu"}
-              aria-label={open ? "Collapse sidebar" : "Expand sidebar"}
-            >
-              {open ? "«" : "»"}
-            </button>
-          </div>
-
           <div className="sidebar-context">
             <span className="sidebar-context-dot" />
+
             <span className="nav-text">
               {isAdmin ? "PLACEMENT ADMIN" : "STUDENT WORKSPACE"}
             </span>
+
+            <button
+              type="button"
+              className="side-toggle"
+              onClick={onToggle}
+              title={open ? "Collapse sidebar" : "Expand sidebar"}
+              aria-label={
+                open ? "Collapse sidebar" : "Expand sidebar"
+              }
+              aria-expanded={open}
+            >
+              {open ? "«" : "»"}
+            </button>
           </div>
         </div>
 
         {/* MAIN NAVIGATION */}
         <div className="sidebar-navigation">
+
           <div className="nav-label">
             {isAdmin ? "MANAGEMENT" : "WORKSPACE"}
           </div>
 
           <nav className="nav">
-            {renderLinks(isAdmin ? ADMIN_LINKS : STUDENT_LINKS)}
+            {renderLinks(
+              isAdmin ? ADMIN_LINKS : STUDENT_LINKS
+            )}
           </nav>
 
           <div className="sidebar-divider" />
 
-          <div className="nav-label">PREFERENCES</div>
+          <div className="nav-label">
+            PREFERENCES
+          </div>
 
           <nav className="nav">
             {renderLinks(GENERAL_LINKS)}
           </nav>
 
-          {/* PROFILE BELOW ABOUT APPLYTRACK */}
+          {/* USER PROFILE BELOW ABOUT APPLYTRACK */}
           <div className="sidebar-bottom">
+
             <div className="side-user">
+
               <div className="avatar">
                 {user?.name?.charAt(0).toUpperCase() || "U"}
               </div>
 
               <div className="side-user-text">
+
                 <div className="side-user-name">
                   {user?.name || "User"}
                 </div>
@@ -117,9 +130,11 @@ function Sidebar({ open, onToggle, onNavigate }) {
                     : ""}
                   {user?.role || "student"}
                 </div>
+
               </div>
 
               <button
+                type="button"
                 className="side-out"
                 title="Sign out"
                 aria-label="Sign out"
@@ -127,16 +142,19 @@ function Sidebar({ open, onToggle, onNavigate }) {
               >
                 ↗
               </button>
+
             </div>
 
             <div className="sidebar-version">
               <span>ApplyTrack</span>
               <span>Campus Placement Portal</span>
             </div>
+
           </div>
         </div>
       </aside>
 
+      {/* SIGN OUT CONFIRMATION */}
       <ConfirmDialog
         open={askSignOut}
         icon="👋"
@@ -154,6 +172,7 @@ function Sidebar({ open, onToggle, onNavigate }) {
         onCancel={() => setAskSignOut(false)}
         onConfirm={handleSignOut}
       />
+
     </>
   );
 }
