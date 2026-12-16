@@ -1874,3 +1874,31 @@ body {
     padding-left: 20px;
   }
 }
+
+/* =========================================================
+   ALIGN TOPBAR LOGO DIVIDER WITH EXPANDED SIDEBAR EDGE
+   ========================================================= */
+
+@media (min-width: 801px) {
+  .app-layout {
+    --sidebar-expanded-width: 264px;
+  }
+
+  .app-layout .topbar,
+  .app-layout .refined-topbar {
+    position: relative;
+  }
+
+  .app-layout .topbar-brand-divider {
+    position: absolute;
+    left: var(--sidebar-expanded-width);
+    top: 50%;
+    transform: translateY(-50%);
+
+    height: calc(100% - 30px);
+    width: 1px;
+    margin: 0;
+
+    background: var(--border);
+  }
+}
