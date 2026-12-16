@@ -1794,3 +1794,83 @@ body {
     min-height: 0;
   }
 }
+
+
+/* =========================================================
+   APPLYTRACK — FULL-WIDTH FOOTER FIX
+   Footer is a separate grid row, not inside the workspace.
+   ========================================================= */
+
+@media (min-width: 801px) {
+  .app-layout,
+  .app-layout.sidebar-collapsed {
+    grid-template-rows: auto minmax(0, auto) auto !important;
+  }
+
+  /* Topbar remains across the entire screen */
+  .app-layout > .topbar,
+  .app-layout > .refined-topbar {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+  }
+
+  /* Sidebar and workspace share the second row */
+  .app-layout > .sidebar {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    min-height: calc(100vh - 76px);
+    align-self: stretch;
+  }
+
+  .app-layout > .content {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    min-width: 0;
+    min-height: calc(100vh - 76px);
+  }
+
+  /* Footer spans BOTH columns */
+  .app-layout > .brand-footer {
+    grid-column: 1 / -1 !important;
+    grid-row: 3 !important;
+
+    display: block;
+    position: relative;
+
+    width: 100% !important;
+    min-width: 0;
+    margin: 0 !important;
+
+    align-self: stretch;
+    border-radius: 0 !important;
+  }
+}
+
+/* Mobile: header, workspace, then full-width footer */
+@media (max-width: 800px) {
+  .app-layout,
+  .app-layout.sidebar-collapsed {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto minmax(0, auto) auto !important;
+  }
+
+  .app-layout > .topbar,
+  .app-layout > .refined-topbar {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+  }
+
+  .app-layout > .content {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    min-width: 0;
+  }
+
+  .app-layout > .brand-footer {
+    grid-column: 1 !important;
+    grid-row: 3 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding-left: 20px;
+  }
+}

@@ -97,10 +97,10 @@ function ProtectedPage({ children, role }) {
         open ? "sidebar-expanded" : "sidebar-collapsed"
       }`}
     >
-      {/* Full-width topbar: unchanged component */}
+      {/* Full-width topbar */}
       <Topbar />
 
-      {/* Sidebar begins below the topbar */}
+      {/* Sidebar below the topbar */}
       <Sidebar
         open={open}
         onToggle={() => change(!open)}
@@ -114,11 +114,13 @@ function ProtectedPage({ children, role }) {
         />
       )}
 
-      {/* Existing dashboard and footer */}
+      {/* Main workspace */}
       <div className="content">
         <main className="main">{children}</main>
-        <BrandFooter />
       </div>
+
+      {/* Footer is now outside content and spans the full screen */}
+      <BrandFooter />
     </div>
   );
 }
