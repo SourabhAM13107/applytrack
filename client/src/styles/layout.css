@@ -1902,3 +1902,141 @@ body {
     background: var(--border);
   }
 }
+
+/* TOPBAR — ALIGN LOGO AND CONTENT WITH SIDEBAR */
+
+@media (min-width: 801px) {
+  .app-layout .topbar,
+  .app-layout .refined-topbar {
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    padding: 0;
+    gap: 0;
+  }
+
+  .app-layout .topbar-brand-section {
+    grid-column: 1;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid var(--border);
+  }
+
+  .app-layout .topbar-content-section {
+    grid-column: 2;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 30px;
+  }
+}
+
+
+/* =========================================================
+   APPLYTRACK — TOPBAR TWO-COLUMN ALIGNMENT
+   Logo column matches expanded sidebar width.
+   ========================================================= */
+
+@media (min-width: 801px) {
+  .app-layout {
+    --sidebar-expanded-width: 264px;
+  }
+
+  .app-layout > .topbar,
+  .app-layout > .refined-topbar {
+    display: grid !important;
+    grid-template-columns:
+      var(--sidebar-expanded-width)
+      minmax(0, 1fr) !important;
+
+    width: 100%;
+    min-width: 0;
+    padding: 0 !important;
+    gap: 0 !important;
+    box-sizing: border-box;
+  }
+
+  /* Logo section */
+  .app-layout .topbar-brand-section {
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    box-sizing: border-box;
+
+    border-right: 1px solid var(--border);
+  }
+
+  /* Right-hand content */
+  .app-layout .topbar-content-section {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    padding: 12px 30px;
+    gap: 24px;
+    box-sizing: border-box;
+  }
+
+  /* Page heading */
+  .app-layout .topbar-content-section .topbar-left {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .app-layout .topbar-content-section .topbar-heading {
+    min-width: 0;
+  }
+
+  /* Notification and profile */
+  .app-layout .topbar-content-section .topbar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 0 0 auto;
+    gap: 22px;
+    min-width: 0;
+  }
+
+  /* Remove old independent divider */
+  .app-layout .topbar-brand-divider {
+    display: none !important;
+  }
+}
+
+/* Mobile layout */
+@media (max-width: 800px) {
+  .app-layout > .topbar,
+  .app-layout > .refined-topbar {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 68px;
+  }
+
+  .app-layout .topbar-brand-section {
+    display: none;
+  }
+
+  .app-layout .topbar-content-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-width: 0;
+    padding: 10px 16px;
+    gap: 12px;
+    box-sizing: border-box;
+  }
+}
