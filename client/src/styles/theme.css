@@ -12026,3 +12026,138 @@ button {
     transition: none;
   }
 }
+
+
+/* =========================================================
+   APPLYTRACK — GLOBAL SHELL FINAL OVERRIDES
+   Flat header / Full-width workspace / Flush navigation
+   ========================================================= */
+
+/* Remove floating header treatment */
+.app-layout .content > .refined-topbar,
+.app-layout .content > .topbar {
+  min-height: 82px;
+  padding: 13px 34px;
+  margin: 0;
+
+  background: var(--surface);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Header typography */
+.app-layout .refined-topbar .topbar-hello {
+  color: var(--text);
+}
+
+.app-layout .refined-topbar .topbar-sub,
+.app-layout .refined-topbar .topbar-breadcrumb {
+  color: var(--muted);
+}
+
+/* Header status */
+.app-layout .refined-topbar .topbar-status {
+  background: var(--primary-soft);
+  border: 0;
+  border-radius: 6px;
+  color: var(--text-2);
+}
+
+.app-layout .refined-topbar .topbar-status-dot {
+  background: var(--success);
+  box-shadow: none;
+}
+
+/* Profile trigger should not look like another card */
+.app-layout .refined-topbar .refined-profile-btn {
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.app-layout .refined-topbar .refined-profile-btn:hover {
+  background: var(--card-soft);
+  border: 0;
+}
+
+/* Main workspace — no outer card */
+.app-layout .content > .main {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--page);
+}
+
+/* Desktop shell */
+@media (min-width: 801px) {
+  .app-layout {
+    gap: 0;
+    padding: 0;
+  }
+
+  .app-layout .sidebar {
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .app-layout .content {
+    gap: 0;
+    padding: 0;
+    margin: 0;
+  }
+}
+
+/* Dark mode shell */
+:root[data-theme="dark"] .app-layout .content > .refined-topbar,
+:root[data-theme="dark"] .app-layout .content > .topbar {
+  background: #1D1D1D;
+  border-bottom-color: #383838;
+}
+
+:root[data-theme="dark"] .app-layout .refined-topbar .topbar-hello,
+:root[data-theme="dark"] .app-layout .refined-profile-btn .profile-name {
+  color: #FAFAFA;
+}
+
+:root[data-theme="dark"] .app-layout .refined-topbar .topbar-sub,
+:root[data-theme="dark"] .app-layout .refined-topbar .topbar-breadcrumb,
+:root[data-theme="dark"] .app-layout .refined-profile-btn .profile-mail {
+  color: #929292;
+}
+
+:root[data-theme="dark"] .app-layout .refined-topbar .topbar-status {
+  color: #C4C4C4;
+  background: #303A22;
+}
+
+:root[data-theme="dark"] .app-layout .refined-topbar .refined-profile-btn:hover {
+  background: #262626;
+}
+
+/* Mobile header sizing */
+@media (max-width: 800px) {
+  .app-layout .content > .refined-topbar,
+  .app-layout .content > .topbar {
+    min-height: 68px;
+    padding: 10px 16px;
+  }
+
+  .app-layout .refined-topbar .topbar-status {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .app-layout .content > .refined-topbar,
+  .app-layout .content > .topbar {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
