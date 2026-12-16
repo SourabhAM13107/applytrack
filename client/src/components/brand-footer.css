@@ -331,3 +331,84 @@
     padding-left: 20px;
   }
 }
+
+
+/* =========================================================
+   APPLYTRACK — FULL-SPACE FOOTER LAYOUT
+   ========================================================= */
+
+.brand-footer {
+  width: 100%;
+  min-height: 320px;
+  padding-top: 55px;
+  padding-bottom: 26px;
+}
+
+/* Use the entire available width */
+.brand-footer-main {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 0.8fr);
+  column-gap: clamp(40px, 6vw, 120px);
+  align-items: start;
+}
+
+/* Let the introduction use its full column */
+.brand-footer-about {
+  max-width: none;
+}
+
+.brand-footer-about p {
+  max-width: 560px;
+}
+
+/* Give navigation and social sections proper room */
+.brand-footer-links,
+.brand-footer-social {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Bottom row also spans the complete footer content width */
+.brand-footer-bottom {
+  width: 100%;
+  max-width: none;
+  margin-top: 48px;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .brand-footer-main {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    column-gap: 36px;
+    row-gap: 35px;
+  }
+
+  .brand-footer-about {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .brand-footer {
+    min-height: 0;
+    padding-top: 35px;
+  }
+
+  .brand-footer-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+
+  .brand-footer-about {
+    grid-column: auto;
+  }
+
+  .brand-footer-bottom {
+    margin-top: 30px;
+  }
+}
