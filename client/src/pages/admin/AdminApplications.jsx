@@ -36,6 +36,17 @@ function getStatusClass(status) {
   return status ? status.toLowerCase() : "applied";
 }
 
+// Safely format CSV cells and prevent spreadsheet formula injection.
+function csvCell(value) {
+  let safeValue = String(value ?? "");
+
+  if (/^[=+\-@]/.test(safeValue)) {
+    safeValue = `'${safeValue}`;
+  }
+
+  return `"${safeValue.replace(/"/g, '""')}"`;
+}
+
 function AdminApplications() {
   const user = getUser();
 
@@ -46,6 +57,7 @@ function AdminApplications() {
   const [applications, setApplications] = useState([]);
   const [total, setTotal] = useState(0);
   const [pages, setPages] = useState(1);
+
   const [statusCounts, setStatusCounts] = useState({
     Applied: 0,
     Interview: 0,
@@ -70,6 +82,9 @@ function AdminApplications() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refresh, setRefresh] = useState(0);
+
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
 
   // =====================================
   // APPLICATION DETAIL PANEL
@@ -109,9 +124,10 @@ function AdminApplications() {
 
         if (cancelled) return;
 
-        setApplications(result.applications);
-        setTotal(result.total);
+        setApplications(result.applications || []);
+        setTotal(result.total || 0);
         setPages(Math.max(1, result.pages || 1));
+
         setStatusCounts(
           result.statusCounts || {
             Applied: 0,
@@ -144,6 +160,124 @@ function AdminApplications() {
     page,
     refresh,
   ]);
+
+  // =====================================
+  // EXPORT ALL MATCHING APPLICATIONS
+  // =====================================
+
+  async function handleExportCSV() {
+    setExporting(true);
+    setExportError("");
+
+    try {
+      const params = new URLSearchParams({
+        userId: user._id,
+        search,
+        department,
+        status,
+        page: "1",
+      });
+
+      // Fetch first page to determine total pages.
+      const firstPage = await request(
+        `/api/applications/admin/all?${params.toString()}`
+      );
+
+      const allApplications = [
+        ...(firstPage.applications || []),
+      ];
+
+      const totalPages = firstPage.pages || 1;
+
+      // Fetch every remaining page.
+      for (let currentPage = 2; currentPage <= totalPages; currentPage++) {
+        params.set("page", String(currentPage));
+
+        const result = await request(
+          `/api/applications/admin/all?${params.toString()}`
+        );
+
+        allApplications.push(
+          ...(result.applications || [])
+        );
+      }
+
+      if (allApplications.length === 0) {
+        setExportError("No applications available to export.");
+        return;
+      }
+
+      const headers = [
+        "Student Name",
+        "Student Email",
+        "Department",
+        "Programme ID",
+        "Graduation Year",
+        "Company",
+        "Role",
+        "Package (LPA)",
+        "Drive Type",
+        "Location",
+        "Applied Date",
+        "Application Status",
+      ];
+
+      const rows = allApplications.map((application) => {
+        const student = application.user || {};
+        const drive = application.drive || {};
+
+        return [
+          student.name,
+          student.email,
+          student.department,
+          student.programmeId,
+          student.expectedGraduationYear,
+          drive.companyName,
+          drive.role,
+          drive.packageLPA,
+          drive.driveType,
+          drive.location,
+          application.appliedDate
+            ? new Date(application.appliedDate).toLocaleDateString("en-IN")
+            : "",
+          application.status,
+        ];
+      });
+
+      const csvContent = [
+        headers.map(csvCell).join(","),
+        ...rows.map((row) =>
+          row.map(csvCell).join(",")
+        ),
+      ].join("\r\n");
+
+      // UTF-8 BOM for Excel compatibility.
+      const blob = new Blob(
+        ["\uFEFF", csvContent],
+        { type: "text/csv;charset=utf-8;" }
+      );
+
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+
+      anchor.href = url;
+      anchor.download = `applytrack-applications-${new Date()
+        .toISOString()
+        .slice(0, 10)}.csv`;
+
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setExportError(
+        err.message || "Unable to export applications."
+      );
+    } finally {
+      setExporting(false);
+    }
+  }
 
   // =====================================
   // SEARCH
@@ -200,7 +334,6 @@ function AdminApplications() {
         }
       );
 
-      // Update the selected application immediately
       setSelectedApplication((previous) => ({
         ...previous,
         status: detailStatus,
@@ -210,7 +343,6 @@ function AdminApplications() {
         "Application status updated successfully."
       );
 
-      // Refresh the main application list and summary cards
       setRefresh((value) => value + 1);
     } catch (err) {
       setDetailError(err.message);
@@ -304,13 +436,30 @@ function AdminApplications() {
           </p>
         </div>
 
-        <button
-          className="applications-refresh"
-          onClick={() => setRefresh((value) => value + 1)}
-          disabled={loading}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+            flexWrap: "wrap",
+          }}
         >
-          ↻ Refresh
-        </button>
+          <button
+            className="applications-refresh"
+            onClick={handleExportCSV}
+            disabled={loading || exporting || total === 0}
+          >
+            {exporting ? "Exporting..." : "↓ Export CSV"}
+          </button>
+
+          <button
+            className="applications-refresh"
+            onClick={() => setRefresh((value) => value + 1)}
+            disabled={loading}
+          >
+            ↻ Refresh
+          </button>
+        </div>
 
       </div>
 
@@ -420,10 +569,16 @@ function AdminApplications() {
 
       </section>
 
-      {/* ERROR MESSAGE */}
+      {/* ERROR MESSAGES */}
       {error && (
         <div className="alert alert-error">
           {error}
+        </div>
+      )}
+
+      {exportError && (
+        <div className="alert alert-error">
+          {exportError}
         </div>
       )}
 
