@@ -59,45 +59,49 @@ function Sidebar({ open, onToggle, onNavigate }) {
   return (
     <>
       <aside className={open ? "sidebar" : "sidebar mini"}>
-        <div className="side-top">
-          <div className="brand wordmark wordmark-small">
-            <span className="wm-apply">Apply</span>
-            <span className="wm-track">Track</span>
-            <span className="wm-dot" />
+        <div className="sidebar-sticky-header">
+          <div className="side-top">
+            <div className="brand wordmark wordmark-small">
+              <span className="wm-apply">Apply</span>
+              <span className="wm-track">Track</span>
+              <span className="wm-dot" />
+            </div>
+
+            <button
+              className="side-toggle"
+              onClick={onToggle}
+              title={open ? "Collapse menu" : "Expand menu"}
+              aria-label={open ? "Collapse sidebar" : "Expand sidebar"}
+            >
+              {open ? "«" : "»"}
+            </button>
           </div>
 
-          <button
-            className="side-toggle"
-            onClick={onToggle}
-            title={open ? "Collapse menu" : "Expand menu"}
-            aria-label={open ? "Collapse sidebar" : "Expand sidebar"}
-          >
-            {open ? "«" : "»"}
-          </button>
+          <div className="sidebar-context">
+            <span className="sidebar-context-dot" />
+            <span className="nav-text">
+              {isAdmin ? "PLACEMENT ADMIN" : "STUDENT WORKSPACE"}
+            </span>
+          </div>
         </div>
 
-        <div className="sidebar-context">
-          <span className="sidebar-context-dot" />
-          <span className="nav-text">
-            {isAdmin ? "PLACEMENT ADMIN" : "STUDENT WORKSPACE"}
-          </span>
+        <div className="sidebar-navigation">
+          <div className="nav-label">
+            {isAdmin ? "MANAGEMENT" : "WORKSPACE"}
+          </div>
+
+          <nav className="nav">
+            {renderLinks(isAdmin ? ADMIN_LINKS : STUDENT_LINKS)}
+          </nav>
+
+          <div className="sidebar-divider" />
+
+          <div className="nav-label">PREFERENCES</div>
+
+          <nav className="nav">
+            {renderLinks(GENERAL_LINKS)}
+          </nav>
         </div>
-
-        <div className="nav-label">
-          {isAdmin ? "MANAGEMENT" : "WORKSPACE"}
-        </div>
-
-        <nav className="nav">
-          {renderLinks(isAdmin ? ADMIN_LINKS : STUDENT_LINKS)}
-        </nav>
-
-        <div className="sidebar-divider" />
-
-        <div className="nav-label">PREFERENCES</div>
-
-        <nav className="nav">
-          {renderLinks(GENERAL_LINKS)}
-        </nav>
 
         <div className="sidebar-bottom">
           <div className="side-user">

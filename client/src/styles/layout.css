@@ -1,41 +1,82 @@
 
 /* =========================================================
-   APPLYTRACK — FULL-WIDTH APPLICATION LAYOUT
-   Flush navigation / Integrated workspace
+   APPLYTRACK — FULL-WIDTH PAGE ARCHITECTURE
+   Sidebar + Workspace + Full-width footer
    ========================================================= */
 
 * {
   box-sizing: border-box;
 }
 
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow-x: hidden;
+}
+
 .app-layout {
-  display: flex;
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  grid-template-rows: minmax(100vh, auto) auto;
   align-items: stretch;
-  gap: 0;
+
   width: 100%;
   min-height: 100vh;
   padding: 0;
   margin: 0;
+
   background: var(--page);
+  transition: grid-template-columns 0.25s ease;
 }
 
-/* Sidebar sizing is controlled by sidebar.css */
+/* Sidebar column */
 
-.content {
+.app-layout > .sidebar {
+  grid-column: 1;
+  grid-row: 1;
+  width: 264px;
+  min-width: 0;
+}
+
+/* Collapsed sidebar */
+
+.app-layout.sidebar-collapsed {
+  grid-template-columns: 76px minmax(0, 1fr);
+}
+
+.app-layout.sidebar-collapsed > .sidebar {
+  width: 76px;
+  min-width: 0;
+}
+
+/* Main workspace */
+
+.app-layout > .content {
+  grid-column: 2;
+  grid-row: 1;
+
   display: flex;
-  flex: 1;
   flex-direction: column;
-  gap: 0;
+  align-items: stretch;
+
   min-width: 0;
   min-height: 100vh;
-  padding: 0;
   margin: 0;
+  padding: 0;
+
   background: var(--page);
 }
 
-/* Integrated top navigation */
+/* Topbar */
 
-.topbar {
+.app-layout .topbar,
+.app-layout .refined-topbar {
   position: sticky;
   top: 0;
   z-index: 500;
@@ -46,12 +87,15 @@
   gap: 18px;
 
   width: 100%;
-  min-height: 82px;
-  padding: 13px 34px;
+  min-height: 76px;
+  flex-shrink: 0;
+
+  padding: 12px clamp(20px, 2.5vw, 42px);
   margin: 0;
 
   color: var(--text);
   background: var(--surface);
+
   border: 0;
   border-bottom: 1px solid var(--border);
   border-radius: 0;
@@ -122,31 +166,31 @@
   font-weight: 700;
 }
 
-/* Main page workspace */
+/* Main workspace */
 
-.main {
-  flex: 1;
+.app-layout .main {
+  flex: 1 0 auto;
   width: 100%;
   min-width: 0;
-  min-height: calc(100vh - 82px);
+  min-height: calc(100vh - 76px);
 
-  padding: 32px 36px 42px;
+  padding: clamp(22px, 2.5vw, 38px);
   margin: 0;
 
   color: var(--text);
   background: var(--page);
+
   border: 0;
   border-radius: 0;
   box-shadow: none;
 }
 
-/* Page content should use the available workspace width */
-
-.main > * {
+.app-layout .main > * {
   max-width: none;
+  min-width: 0;
 }
 
-/* Menu toggle */
+/* Sidebar toggle */
 
 .toggle-btn,
 .topbar-menu-toggle {
@@ -204,7 +248,7 @@
   transform: translateY(-7px) rotate(-45deg);
 }
 
-/* Profile dropdown positioning */
+/* Profile dropdown */
 
 .profile-wrap {
   position: relative;
@@ -255,100 +299,128 @@
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.14);
 }
 
-/* Mobile backdrop */
+/* Mobile drawer backdrop */
 
 .side-backdrop {
   display: none;
 }
 
-/* Footer stays in normal page flow */
+/* Full-width footer — its own grid row */
 
-.content > footer {
-  flex-shrink: 0;
+.app-layout > .brand-footer {
+  grid-column: 1 / -1;
+  grid-row: 2;
+
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  align-self: stretch;
+
+  border-radius: 0;
 }
 
 /* Dark theme */
 
 :root[data-theme="dark"] .app-layout,
-:root[data-theme="dark"] .content,
-:root[data-theme="dark"] .main {
+:root[data-theme="dark"] .app-layout > .content,
+:root[data-theme="dark"] .app-layout .main {
   background: #171717;
 }
 
-:root[data-theme="dark"] .topbar {
+:root[data-theme="dark"] .app-layout .topbar,
+:root[data-theme="dark"] .app-layout .refined-topbar {
   color: #FAFAFA;
   background: #1D1D1D;
   border-bottom-color: #383838;
 }
 
-:root[data-theme="dark"] .topbar-hello,
-:root[data-theme="dark"] .profile-name {
+:root[data-theme="dark"] .app-layout .topbar-hello,
+:root[data-theme="dark"] .app-layout .profile-name {
   color: #FAFAFA;
 }
 
-:root[data-theme="dark"] .topbar-sub,
-:root[data-theme="dark"] .profile-mail {
+:root[data-theme="dark"] .app-layout .topbar-sub,
+:root[data-theme="dark"] .app-layout .profile-mail {
   color: #929292;
 }
 
-:root[data-theme="dark"] .avatar {
+:root[data-theme="dark"] .app-layout .avatar {
   color: #171717;
   background: linear-gradient(135deg, #303A22, #84D20B);
 }
 
-:root[data-theme="dark"] .toggle-btn,
-:root[data-theme="dark"] .topbar-menu-toggle {
+:root[data-theme="dark"] .app-layout .toggle-btn,
+:root[data-theme="dark"] .app-layout .topbar-menu-toggle {
   color: #A6D957;
   background: #262626;
   border-color: #383838;
 }
 
-:root[data-theme="dark"] .toggle-btn:hover,
-:root[data-theme="dark"] .topbar-menu-toggle:hover {
+:root[data-theme="dark"] .app-layout .toggle-btn:hover,
+:root[data-theme="dark"] .app-layout .topbar-menu-toggle:hover {
   background: #303A22;
 }
 
-:root[data-theme="dark"] .burger i {
+:root[data-theme="dark"] .app-layout .burger i {
   background: #84D20B;
 }
 
-:root[data-theme="dark"] .profile-btn:hover {
+:root[data-theme="dark"] .app-layout .profile-btn:hover {
   background: #262626;
   border-color: #383838;
 }
 
-:root[data-theme="dark"] .menu {
+:root[data-theme="dark"] .app-layout .menu {
   color: #FAFAFA;
   background: #202020;
   border-color: #383838;
 }
 
-/* Tablet and mobile */
+/* Tablet */
 
 @media (max-width: 1100px) {
-  .main {
+  .app-layout .main {
     padding: 28px 24px 36px;
   }
 
-  .topbar {
+  .app-layout .topbar,
+  .app-layout .refined-topbar {
     padding-left: 24px;
     padding-right: 24px;
   }
 }
 
+/* Mobile */
+
 @media (max-width: 800px) {
-  .app-layout {
-    display: block;
+  .app-layout,
+  .app-layout.sidebar-collapsed {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
     min-height: 100vh;
   }
 
-  .content {
+  .app-layout > .sidebar,
+  .app-layout.sidebar-collapsed > .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 950;
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .app-layout > .content {
+    grid-column: 1;
+    grid-row: 1;
     width: 100%;
     min-height: 100vh;
   }
 
-  .topbar {
-    position: sticky;
+  .app-layout .topbar,
+  .app-layout .refined-topbar {
     min-height: 68px;
     padding: 10px 16px;
     gap: 10px;
@@ -370,7 +442,7 @@
     gap: 7px;
   }
 
-  .main {
+  .app-layout .main {
     min-height: calc(100vh - 68px);
     padding: 23px 18px 32px;
   }
@@ -395,10 +467,18 @@
   .menu {
     width: min(300px, calc(100vw - 28px));
   }
+
+  .app-layout > .brand-footer {
+    grid-column: 1;
+    grid-row: 2;
+  }
 }
 
+/* Small phones */
+
 @media (max-width: 520px) {
-  .topbar {
+  .app-layout .topbar,
+  .app-layout .refined-topbar {
     padding-left: 12px;
     padding-right: 12px;
   }
@@ -411,12 +491,12 @@
     font-size: 15px;
   }
 
-  .main {
+  .app-layout .main {
     padding: 20px 14px 28px;
   }
 }
 
-/* Reduced motion */
+/* Motion accessibility */
 
 @media (prefers-reduced-motion: reduce) {
   .app-layout *,
