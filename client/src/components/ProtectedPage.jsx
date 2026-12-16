@@ -13,13 +13,11 @@ function ProtectedPage({ children, role }) {
     return localStorage.getItem("applytrack-theme") || "light";
   });
 
-  // Apply theme to the entire application.
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("applytrack-theme", theme);
   }, [theme]);
 
-  // Listen for theme changes made from Account Settings.
   useEffect(() => {
     function handleThemeChange(event) {
       const nextTheme = event.detail;
@@ -42,7 +40,6 @@ function ProtectedPage({ children, role }) {
     };
   }, []);
 
-  // Sidebar state.
   const [open, setOpen] = useState(() => {
     if (window.innerWidth <= 800) return false;
     return localStorage.getItem("sidebarOpen") !== "false";
@@ -56,15 +53,17 @@ function ProtectedPage({ children, role }) {
     }
   }
 
-  // Keyboard shortcuts.
   useEffect(() => {
-    function onKey(e) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "b") {
-        e.preventDefault();
+    function onKey(event) {
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        event.key.toLowerCase() === "b"
+      ) {
+        event.preventDefault();
         change(!open);
       }
 
-      if (e.key === "Escape" && window.innerWidth <= 800) {
+      if (event.key === "Escape" && window.innerWidth <= 800) {
         change(false);
       }
     }
@@ -82,39 +81,42 @@ function ProtectedPage({ children, role }) {
     }
   }
 
-  if (!user) {
-    return <Navigate to="/" />;
-  }
+  if (!user) return <Navigate to="/" />;
 
   if (role && user.role !== role) {
     return (
-      <Navigate to={user.role === "admin" ? "/admin" : "/dashboard"} />
+      <Navigate
+        to={user.role === "admin" ? "/admin" : "/dashboard"}
+      />
     );
   }
 
   return (
-    <div className="app-layout">
+    <div
+      className={`app-layout ${
+        open ? "sidebar-expanded" : "sidebar-collapsed"
+      }`}
+    >
+      {/* Full-width topbar: unchanged component */}
+      <Topbar />
+
+      {/* Sidebar begins below the topbar */}
       <Sidebar
         open={open}
         onToggle={() => change(!open)}
         onNavigate={closeOnMobile}
       />
 
-      {open && (
+      {open && window.innerWidth <= 800 && (
         <div
           className="side-backdrop"
           onClick={() => change(false)}
         />
       )}
 
+      {/* Existing dashboard and footer */}
       <div className="content">
-        <Topbar
-          sidebarOpen={open}
-          onToggle={() => change(!open)}
-        />
-
         <main className="main">{children}</main>
-
         <BrandFooter />
       </div>
     </div>
